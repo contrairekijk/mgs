@@ -125,6 +125,9 @@ a { color: inherit; }
 .nw-alloc-row > .nw-amt, .nw-alloc-pos > .nw-amt { font-size: var(--cds-font-size-caption); text-align: right; }
 .nw-foot { margin-top: var(--cds-gap-sm); }
 .nw-table td.nw-name { white-space: normal; min-width: 11em; }
+.nw-tablewrap { margin: 0 -10px; }
+.nw-table th:first-child, .nw-table td:first-child { padding-left: 10px; }
+.nw-table tr.nw-buy { background: rgba(46, 160, 67, .16); }
 .nw-acct { grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem 4rem; }
 .nw-allocsub { padding-left: 1.1em; }
 .nw-unit { white-space: nowrap; }
@@ -132,7 +135,9 @@ a { color: inherit; }
 @media (max-width: 620px) {
   .nw-table { font-size: var(--cds-font-size-caption); }
   .nw-table th, .nw-table td { padding-left: 4px; padding-right: 4px; }
-  .nw-table th:last-child, .nw-table td:last-child { padding-right: 0; }
+  .nw-tablewrap { margin: 0 -8px; }
+  .nw-table th:first-child, .nw-table td:first-child { padding-left: 8px; }
+  .nw-table th:last-child, .nw-table td:last-child { padding-right: 8px; }
   .nw-table td.nw-name { min-width: 6.5em; }
   .nw-table .nw-unit { display: block; color: var(--color-fg-muted); }
   .nw-table .nw-trend, .nw-table .nw-val, .nw-count { display: none; }
@@ -141,7 +146,7 @@ a { color: inherit; }
 
 .nw .nw-big { font-size: 36px; letter-spacing: -.01em; }
 @media (max-width: 620px) { .nw .nw-big { font-size: 30px; } .nw-card { padding: 14px 12px; } }
-@media (max-width: 345px) { .nw .nw-table, .nw .nw-table th, .nw .nw-table .nw-tick { font-size: 11px; } .nw .nw-table th, .nw .nw-table td { padding-left: 2px; padding-right: 2px; } .nw .nw-table td.nw-name { min-width: 5.5em; } .nw-acct { grid-template-columns: minmax(0, 1fr) 3.7rem 3.6rem 3.5rem; gap: 0 6px; } }
+@media (max-width: 345px) { .nw .nw-table, .nw .nw-table th, .nw .nw-table .nw-tick { font-size: 11px; } .nw .nw-table th, .nw .nw-table td { padding-left: 2px; padding-right: 2px; } .nw .nw-table th:first-child, .nw .nw-table td:first-child { padding-left: 8px; } .nw .nw-table th:last-child, .nw .nw-table td:last-child { padding-right: 8px; } .nw .nw-table td.nw-name { min-width: 5.5em; } .nw-acct { grid-template-columns: minmax(0, 1fr) 3.7rem 3.6rem 3.5rem; gap: 0 6px; } }
 </style>
 </head>
 <body>
@@ -222,18 +227,6 @@ a { color: inherit; }
     </div>
   </section>
 
-  <div class="nw-grid2">
-    <section class="nw-card" id="allocation">
-      <div class="nw-sec-head"><h2 class="nw-h2">Verdeling per macrotrend</h2></div>
-      <div class="nw-alloc" data-draw="alloc" data-source="allocation holdings"></div>
-    </section>
-    <section class="nw-card" id="accounts">
-      <div class="nw-sec-head"><h2 class="nw-h2">Blokken</h2></div>
-      <div class="nw-acct nw-acct-head" aria-hidden="true"><span>Blok</span><span>Waarde</span><span>Resultaat</span><span>Vandaag</span></div>
-      <div class="nw-accts" data-draw="accts" data-source="accountTotals"></div>
-    </section>
-  </div>
-
   <section class="nw-card" id="holdings">
     <div class="nw-sec-head">
       <h2 class="nw-h2">Posities</h2>
@@ -253,6 +246,18 @@ a { color: inherit; }
       </table>
     </div>
   </section>
+
+  <div class="nw-grid2">
+    <section class="nw-card" id="allocation">
+      <div class="nw-sec-head"><h2 class="nw-h2">Verdeling per macrotrend</h2></div>
+      <div class="nw-alloc" data-draw="alloc" data-source="allocation holdings"></div>
+    </section>
+    <section class="nw-card" id="accounts">
+      <div class="nw-sec-head"><h2 class="nw-h2">Blokken</h2></div>
+      <div class="nw-acct nw-acct-head" aria-hidden="true"><span>Blok</span><span>Waarde</span><span>Resultaat</span><span>Vandaag</span></div>
+      <div class="nw-accts" data-draw="accts" data-source="accountTotals"></div>
+    </section>
+  </div>
 
   <details id="how">
     <summary>Zo worden de cijfers berekend</summary>
@@ -577,6 +582,7 @@ dash.calc('summary', {
       if (info) { const gs = mk('span', 'nw-acct-sub'); gs.append(mk('span', 'nw-amt', N.eur(info.value)), ' · ' + N.pct(info.weight)); gc.append(gs); }
       [...rows].sort((a, b) => b.value - a.value || a.order - b.order).forEach((r) => {
         const tr = tb.insertRow(); tr.dataset.key = encodeURIComponent(r.id);
+        if (/^kopen/i.test(r.advice)) tr.className = 'nw-buy';
         const c0 = tr.insertCell(); c0.className = 'nw-name'; c0.textContent = r.name;
         const sub = mk('span', 'nw-tick', r.ticker);
         if (r.category) sub.append(mk('span', 'nw-trend', ' · ' + r.category));
