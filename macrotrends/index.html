@@ -615,7 +615,8 @@ dash.calc('summary', {
 
 };
 
-(async () => {
+(() => {
+  const VERSIE = '9e263d842404';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
@@ -624,35 +625,68 @@ dash.calc('summary', {
   // enkel in de pagina voor abonnees: de sleutel staat in de kaart op macrotrends.be, niet hier
   const from = location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : document.referrer.replace(/^(https?:\/\/[^/]+).*$/, '$1');
   const secret = location.hash.slice(1);
-  if (window.top === window || (from && !SITE.includes(from)) || !/^[\w-]{43}$/.test(secret)) {
+  if (window.top === window || (from && from !== location.origin && !SITE.includes(from)) || !/^[\w-]{43}$/.test(secret)) {
     say('De Reset Portefeuille is te volgen op macrotrends.be, voor abonnees.'); return;
   }
-  try {
+
+  // altijd het nieuwste: een browser bewaart de pagina tot 10 minuten, een telefoon houdt een app dagen open
+  const fresh = async (file) => {
+    const r = await fetch(file + '?' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(file + ' ' + r.status);
+    return r.text();
+  };
+  const newest = async () => {
+    const v = (await fresh('versie.txt').catch(() => '')).trim();
+    if (!/^[0-9a-f]{12}$/.test(v) || v === VERSIE || location.search === '?' + v) return false;
+    location.replace(location.pathname + '?' + v + location.hash); return true;
+  };
+
+  let docs = {}, seen = '', made = {}, started = false;
+  const read = async () => {
+    const text = await fresh('data.json');
+    if (text === seen) return false;
     const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-    const answer = await fetch('data.json?' + Math.floor(Date.now() / 6e5), { cache: 'no-store' });
-    if (!answer.ok) throw new Error('data ' + answer.status);
-    const box = await answer.json(), ec = { name: 'ECDH', namedCurve: 'P-256' };
-    const mine = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: "UZidIJxg2Wf2DoCRa53o8RdblJdXEwjJKAafSPoN0iU", y: "afA_1whFRfcpZmEOqqQt9gjCoP5D8YqdeTjYbYn195g", d: secret }, ec, false, ['deriveBits']);
+    const box = JSON.parse(text), ec = { name: 'ECDH', namedCurve: 'P-256' };
+    const mine = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: 'UZidIJxg2Wf2DoCRa53o8RdblJdXEwjJKAafSPoN0iU', y: 'afA_1whFRfcpZmEOqqQt9gjCoP5D8YqdeTjYbYn195g', d: secret }, ec, false, ['deriveBits']);
     const theirs = await crypto.subtle.importKey('raw', bytes(box.pub), ec, false, []);
     const shared = await crypto.subtle.importKey('raw', await crypto.subtle.deriveBits({ name: 'ECDH', public: theirs }, mine, 256), 'HKDF', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: new TextEncoder().encode('macrotrends') }, shared, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const { docs } = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.data))));
+    docs = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.data)))).docs;
+    seen = text; made = {}; return true;
+  };
 
-    const calcs = {}, made = {}, draws = {};
-    const get = (id) => (calcs[id] ? (made[id] ??= calcs[id].fn(...calcs[id].inputs.map(get))) : docs[id] || []);
-    const dash = {
-      colors: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
-      calc: (id, spec) => { calcs[id] = spec; },
-      data: (id) => ({ status: 'ok', data: get(id) }),
-      draw: (name, fn) => { if (fn) draws[name] = fn; document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => draws[name](el)); },
-      onData: (fn) => fn(),
-    };
-    const d3 = { groups: (rows, of) => [...rows.reduce((m, r) => m.set(of(r), [...(m.get(of(r)) || []), r]), new Map())] };
-    app(dash, d3);
+  const calcs = {}, draws = {}, after = [];
+  const get = (id) => (calcs[id] ? (made[id] ??= calcs[id].fn(...calcs[id].inputs.map(get))) : docs[id] || []);
+  const paint = (name) => document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => draws[name](el));
+  const dash = {
+    colors: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
+    calc: (id, spec) => { calcs[id] = spec; },
+    data: (id) => ({ status: 'ok', data: get(id) }),
+    draw: (name, fn) => { if (fn) draws[name] = fn; paint(name); },
+    onData: (fn) => { after.push(fn); fn(); },
+  };
+  const d3 = { groups: (rows, of) => [...rows.reduce((m, r) => m.set(of(r), [...(m.get(of(r)) || []), r]), new Map())] };
+
+  const load = async () => {
+    const [moving, changed] = await Promise.all([newest(), read()]);
+    if (moving || !changed) return;
+    if (started) { Object.keys(draws).forEach(paint); after.forEach((fn) => fn()); return; }
+    app(dash, d3); started = true;
     document.getElementById('melding').hidden = true; document.getElementById('app').hidden = false;
-  } catch (e) {
-    console.error(e); say('De cijfers konden niet geladen worden. Herlaad de pagina of probeer het later opnieuw.');
-  }
+  };
+  let last = 0, busy = false;
+  const look = async () => {
+    if (busy || Date.now() - last < 6e4) return;
+    busy = true;
+    try { await load(); last = Date.now(); } catch (e) {
+      console.error(e); if (!started) say('De cijfers konden niet geladen worden. Herlaad de pagina of probeer het later opnieuw.');
+    }
+    busy = false;
+  };
+  look();
+  const back = () => { if (document.visibilityState === 'visible') look(); };
+  document.addEventListener('visibilitychange', back);
+  ['pageshow', 'focus', 'online'].forEach((name) => addEventListener(name, back));
 })();
 </script>
 </body>
