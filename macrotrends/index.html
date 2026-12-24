@@ -281,17 +281,17 @@ a { color: inherit; }
   <details id="how">
     <summary>Zo worden de cijfers berekend</summary>
     <ul>
-      <li>Gewicht bij aankoop = het percentage in de Google Sheet. Het verandert nooit met de koers. Alle aankoopgewichten en cash samen zijn 100%.</li>
+      <li>Gewicht bij aankoop = het deel van de portefeuille waarvoor een positie gekocht is. Het verandert nooit met de koers. Alle aankoopgewichten en cash samen zijn 100%.</li>
       <li>Gewicht = wat een positie nu telt: gewicht bij aankoop × (laatste koers ÷ instapkoers), gedeeld door dezelfde som voor de hele portefeuille, cash inbegrepen. Een positie die aan 3% gekocht is en verdubbelde, telt voor 6 delen, en het totaal groeit mee.</li>
       <li>Waarde portefeuille: op de startdatum wordt het startkapitaal aan die gewichten verdeeld over alle posities en cash, op de laatste slotkoersen ervoor. Vanaf dan heeft elke positie een vast aantal stukken, zodat waarde en gewicht de koers en de wisselkoers volgen. Tot de startdatum toont deze pagina hoe het kapitaal vandaag verdeeld zou worden.</li>
-      <li>Verdwijnt een positie na de start uit de Google Sheet, dan wordt ze cash aan de verkoopkoers of de laatste koers. Een nieuwe positie wordt gekocht voor haar percentage van de waarde op dat moment. Bij een gewijzigd percentage wordt het verschil gekocht of verkocht. Kosten, rente op cash en dividenden na de start tellen niet mee.</li>
+      <li>Een verkochte positie wordt cash aan de koers van de verkoop. Een nieuwe positie wordt gekocht voor een percentage van de waarde van de portefeuille op dat moment. Wordt er bijgekocht, dan is de instapkoers het gemiddelde van de aankopen. Kosten, rente op cash en dividenden na de start tellen niet mee.</li>
       <li>1D = de verandering in euro van alle posities op hun laatste beursdag, opgeteld. Dat blijft leeg tot minstens 90% van de belegde waarde een dagverandering heeft. "Vandaag" bij Allocatie per activa werkt op dezelfde manier.</li>
       <li>1W en 1M vergelijken met de laatste waarde die 7 of 30 dagen geleden bewaard is, Dit jaar met de laatste waarde van het vorige jaar.</li>
-      <li>Resultaat = laatste koers ÷ instapkoers − 1, in de munt van de positie. Ontvangen dividenden zijn in de Google Sheet al van de instapkoers afgetrokken.</li>
+      <li>Resultaat = laatste koers ÷ instapkoers − 1, in de munt van de positie. Ontvangen dividenden zijn van de instapkoers afgetrokken.</li>
       <li>S&amp;P 500 in euro = wat hetzelfde startkapitaal waard zou zijn in de S&amp;P 500, gekocht op dezelfde slotkoersen en omgerekend aan dezelfde wisselkoers als de portefeuille. Het is de koersindex: dividenden tellen aan beide kanten niet mee.</li>
       <li>Tegenover de S&amp;P 500 = waarde portefeuille − dat bedrag, beide op hetzelfde slot. De slotstand komt elke ochtend van FRED (Federal Reserve Bank of St. Louis).</li>
       <li>Edelmetalen zijn genoteerd per troy ounce (oz) in dollar. C$ is de Canadese dollar. Londense aandelen noteren in pence (p).</li>
-      <li>Van dinsdag tot zaterdag om 07:01 worden posities, gewichten, advies en aandelenkoersen uit de Google Sheet gelezen. Goud, zilver en wisselkoersen komen van Alpha Vantage, platina van een koerspagina voor edelmetaal. Daarna wordt de waarde van de vorige beursdag bewaard.</li>
+      <li>Van dinsdag tot zaterdag om 07:01 worden de koersen bijgewerkt. Aandelen en wisselkoersen komen van Google Finance, goud en zilver van Alpha Vantage, platina van een koerspagina voor edelmetaal. Daarna wordt de waarde van de vorige beursdag bewaard.</li>
     </ul>
   </details>
 </div>
@@ -332,32 +332,34 @@ window.NW = (() => {
 
 dash.calc('holdings', {
   title: 'Posities',
-  description: 'Per positie: gewicht bij aankoop uit de Google Sheet, resultaat tegenover de instapkoers, en de waarde in euro en het gewicht in de portefeuille nu.',
+  description: 'Per positie: gewicht bij aankoop, resultaat tegenover de instapkoers, en de waarde in euro en het gewicht in de portefeuille nu.',
   inputs: ['assets', 'prices', 'accounts', 'fx', 'settings', 'ledger'],
   fn: (assets, prices, accounts, fx, settings, ledger) => {
     const num = (v) => (v == null || v === '' || !isFinite(Number(v)) ? null : Number(v));
     const acc = Object.fromEntries(accounts.map((a) => [a.id, a]));
-    // pence volgen het pond, euro beweegt niet
-    const rate = (cur) => (cur === 'EUR' ? { eurPerUnit: 1 } : fx.find((f) => f.id === (cur === 'GBX' ? 'GBP' : cur)) || {});
+    // pence volgen het pond (en Zuid-Afrikaanse of Israëlische centen hun munt), euro beweegt niet
+    const cents = { GBX: 'GBP', ZAC: 'ZAR', ILA: 'ILS' };
+    const rate = (cur) => (cur === 'EUR' ? { eurPerUnit: 1 } : fx.find((f) => f.id === (cents[cur] || cur)) || {});
     const book = ledger[0] || null;
     const held = book ? (typeof book.positions === 'string' ? JSON.parse(book.positions) : book.positions) : null;
     const rows = [...assets].sort((a, b) => (a.order ?? 999) - (b.order ?? 999)).map((a) => {
       const pr = prices.find((x) => x.id === a.id) || {}, fr = rate(a.currency);
       const price = num(pr.price), entry = num(a.entry), bought = num(a.weight) || 0, day = num(pr.change1d), eur = num(fr.eurPerUnit);
+      const stake = num(a.stake) ?? bought; // deel van het oorspronkelijke kapitaal: wijkt enkel af van het aankoopgewicht na een aan- of verkoop
       const result = price != null && entry > 0 ? price / entry - 1 : null;
       const units = held && held[a.id] ? num(held[a.id].units) : null;
       return {
         id: a.id, name: a.name, ticker: a.ticker || '', account: a.account, accountName: (acc[a.account] || {}).name || a.account,
         category: a.category || 'Overige', advice: a.advice || '', currency: a.currency || '', per: pr.per || '',
-        entry, price, bought, result, contribution: result == null ? null : bought * result,
-        part: bought * (1 + (result || 0)), units,
-        value: units != null && price != null && eur > 0 ? units * price * eur * (a.currency === 'GBX' ? 0.01 : 1) : null,
+        entry, price, bought, result, stake, contribution: result == null ? null : stake * result,
+        part: stake * (1 + (result || 0)), units,
+        value: units != null && price != null && eur > 0 ? units * price * eur * (cents[a.currency] ? 0.01 : 1) : null,
         change1d: day, // in euro enkel voor beursdagen na de start
         dayEur: day == null || (held && pr.at && pr.at < (settings[0] || {}).startDate) ? null : (1 + day) * (1 + (num(fr.change1d) || 0)) - 1,
         priceAt: pr.at || null, order: a.order ?? 999,
       };
     });
-    const cashPart = accounts.reduce((s, a) => s + (Number(a.weight) || 0), 0);
+    const cashPart = accounts.reduce((s, a) => s + (Number(a.stake ?? a.weight) || 0), 0);
     const parts = rows.reduce((s, r) => s + r.part, 0) + cashPart, start = Number((settings[0] || {}).startValue) || 0;
     // voor de start: hoe het startkapitaal vandaag verdeeld zou worden
     if (!held) rows.forEach((r) => { r.value = parts ? start * r.part / parts : null; });
@@ -380,7 +382,7 @@ dash.calc('worth', {
 
 dash.calc('accountTotals', {
   title: 'Totalen per blok',
-  description: 'Gewicht nu en bij aankoop, resultaat en dagverandering in euro van elk blok uit de Google Sheet.',
+  description: 'Gewicht nu en bij aankoop, resultaat en dagverandering in euro van elk blok.',
   inputs: ['holdings', 'accounts', 'worth'],
   fn: (holdings, accounts, worth) => [...accounts].sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).map((a) => {
     const { cash, total } = worth[0], hs = holdings.filter((h) => h.account === a.id);
@@ -391,7 +393,7 @@ dash.calc('accountTotals', {
     const full = hs.length && value && sum(moved, (h) => h.value) / value >= 0.9;
     return {
       id: a.id, name: a.name, positions: hs.length, value, weight: total ? value / total : null, bought,
-      result: hs.length && bought ? sum(hs, (h) => h.contribution) / bought : null,
+      result: hs.length && bought ? sum(hs, (h) => h.contribution) / sum(hs, (h) => h.stake) : null,
       day1: full ? day / (value - day) : null, day1Eur: full && worth[0].started ? day : null,
     };
   }),
@@ -403,8 +405,8 @@ dash.calc('allocation', {
   inputs: ['holdings', 'accounts', 'worth'],
   fn: (holdings, accounts, worth) => {
     const by = {}, { cash, total } = worth[0];
-    holdings.forEach((h) => { const g = by[h.category] || (by[h.category] = { value: 0, bought: 0, sum: 0 }); g.value += h.value || 0; g.bought += h.bought; g.sum += h.contribution || 0; });
-    const rows = Object.entries(by).map(([category, g]) => ({ category, value: g.value, share: total ? g.value / total : null, bought: g.bought, result: g.bought ? g.sum / g.bought : null }));
+    holdings.forEach((h) => { const g = by[h.category] || (by[h.category] = { value: 0, bought: 0, stake: 0, sum: 0 }); g.value += h.value || 0; g.bought += h.bought; g.stake += h.stake; g.sum += h.contribution || 0; });
+    const rows = Object.entries(by).map(([category, g]) => ({ category, value: g.value, share: total ? g.value / total : null, bought: g.bought, result: g.stake ? g.sum / g.stake : null }));
     rows.push({ category: 'Cash', value: cash, share: total ? cash / total : null, bought: accounts.reduce((s, a) => s + (Number(a.weight) || 0), 0), result: null });
     return rows.sort((a, b) => b.share - a.share);
   },
@@ -609,7 +611,7 @@ dash.calc('summary', {
     tb.replaceChildren();
     const note = (msg) => { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.className = 'nw-empty'; td.textContent = msg; };
     if (h.status !== 'ok' || !h.data) { if (h.status === 'error') note('Laden mislukt'); return; }
-    if (!h.data.length) { note('Nog geen posities. Druk op de pijl naast de titel om de Google Sheet te lezen.'); return; }
+    if (!h.data.length) { note('Nog geen posities.'); return; }
     const blocks = at.status === 'ok' && at.data ? at.data : [];
     const order = blocks.map((a) => a.id);
     const groups = d3.groups(h.data, (r) => r.account).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
@@ -642,7 +644,7 @@ dash.calc('summary', {
 };
 
 (() => {
-  const VERSIE = '581dbc525f55';
+  const VERSIE = '790fa83b6812';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
