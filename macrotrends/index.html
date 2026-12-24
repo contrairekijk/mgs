@@ -121,7 +121,6 @@ a { color: inherit; }
 
 /* Macrotrends: percentages next to the euro amounts, purchase weight under the current weight */
 .nw-table th .nw-sub2 { font-weight: 400; white-space: normal; }
-.nw-follow a { color: inherit; }
 .nw-alloc-row > .nw-amt, .nw-alloc-pos > .nw-amt { font-size: var(--cds-font-size-caption); text-align: right; }
 .nw-foot { margin-top: var(--cds-gap-sm); }
 .nw-table td.nw-name { white-space: normal; min-width: 11em; }
@@ -230,7 +229,6 @@ a { color: inherit; }
   <section class="nw-card" id="holdings">
     <div class="nw-sec-head">
       <h2 class="nw-h2">Posities</h2>
-      <p class="nw-note nw-follow">Posities, aankoopgewichten en advies volgen de <a data-sheet target="_blank" rel="noopener noreferrer">Google Sheet</a></p>
     </div>
     <div class="nw-tablewrap">
       <table class="nw-table" data-source="holdings" data-row-key="id">
@@ -623,7 +621,7 @@ dash.calc('summary', {
     const theirs = await crypto.subtle.importKey('raw', bytes(box.pub), ec, false, []);
     const shared = await crypto.subtle.importKey('raw', await crypto.subtle.deriveBits({ name: 'ECDH', public: theirs }, mine, 256), 'HKDF', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: new TextEncoder().encode('macrotrends') }, shared, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const { docs, sheet } = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.data))));
+    const { docs } = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.data))));
 
     const calcs = {}, made = {}, draws = {};
     const get = (id) => (calcs[id] ? (made[id] ??= calcs[id].fn(...calcs[id].inputs.map(get))) : docs[id] || []);
@@ -636,7 +634,6 @@ dash.calc('summary', {
     };
     const d3 = { groups: (rows, of) => [...rows.reduce((m, r) => m.set(of(r), [...(m.get(of(r)) || []), r]), new Map())] };
     app(dash, d3);
-    document.querySelectorAll('[data-sheet]').forEach((a) => { a.href = sheet; });
     document.getElementById('melding').hidden = true; document.getElementById('app').hidden = false;
   } catch (e) {
     console.error(e); say('De cijfers konden niet geladen worden. Herlaad de pagina of probeer het later opnieuw.');
