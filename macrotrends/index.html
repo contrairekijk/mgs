@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Macrotrends: De Reset Portefeuille</title>
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=inter:400,500,600|merriweather:400">
+<style>
+:root { color-scheme: light; --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --font-anthropic-sans: var(--sans); --font-anthropic-serif: Merriweather, Georgia, "Times New Roman", serif;
+  --color-fg: #000000e6; --color-fg-muted: #0009; --cds-text-secondary: #0009; --color-bg: #f9f9f9; --color-panel: #fff; --cds-surface-popover: #fff; --color-border-line: #0000001f; --cds-border: #0000001f; --color-ok: #006c10; --color-bad: #a42528;
+  --cds-chart-grid: #0b0b0b1a; --cds-chart-muted: #c2c2c2; --cds-shadow-popover: 0 8px 24px #0000001f, 0 2px 6px #00000014; --cds-radius: 8px; --cds-font-weight-medium: 500;
+  --cds-font-size-caption: 12px; --cds-font-size-body: 14px; --cds-font-size-heading: 15px; --cds-font-size-title: 22px;
+  --cds-gap-xs: 8px; --cds-gap-sm: 12px; --cds-gap-md: 16px; --cds-gap-lg: 28px; --cds-gap-xl: 24px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; }
+html, body { margin: 0; background: transparent; }
+body { font: 14px/1.45 var(--sans); color: var(--color-fg); -webkit-text-size-adjust: 100%; overflow-y: hidden; }
+a { color: inherit; }
+#melding { padding: 24px 16px; margin: 0; text-align: center; color: var(--color-fg-muted); }
+
+.nw { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.nw * { box-sizing: border-box; }
+.nw-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.nw-lede { color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; font-size: var(--cds-font-size-body); }
+.nw-lede b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.nw-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 0; }
+.nw-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.nw-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.nw-hero-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-lg); }
+.nw-kpi-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.nw-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); white-space: nowrap; }
+.nw-big-sub { font-size: var(--cds-font-size-body); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.nw-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--cds-gap-md); margin-top: var(--cds-gap-lg); padding-top: var(--cds-pad-md); border-top: 1px solid var(--color-border-line); }
+.nw-stat-value { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; margin-top: 2px; white-space: nowrap; }
+.nw-stat-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .nw-big { font-size: 2.1rem; } }
+.nw-sub2 { display: block; font-size: var(--cds-font-size-caption); }
+.nw-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.nw-title { display: flex; align-items: center; gap: var(--cds-gap-md); }
+.nw-head { align-items: center; }
+.nw-head .nw-note { margin: 0; }
+.nw-eye { appearance: none; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg-muted); width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; line-height: 0; padding: 0; }
+.nw-eye:hover { color: var(--color-fg); border-color: var(--color-fg-muted); }
+.nw-eye .nw-eye-shut, .nw-eye[aria-pressed="true"] .nw-eye-open { display: none; }
+.nw-eye[aria-pressed="true"] .nw-eye-shut { display: inline; }
+.nw-eye[aria-pressed="true"] { color: var(--color-fg); }
+.nw-title { flex-wrap: wrap; }
+.nw-refresh[disabled] { cursor: default; color: var(--color-fg); }
+@keyframes nw-spin { to { transform: rotate(360deg); } }
+.nw-refresh.nw-spinning svg { animation: nw-spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .nw-refresh.nw-spinning svg { animation: none; } }
+.nw-private :is(.nw-amt, .nw-tip, .nw-cash input) { filter: blur(7px); user-select: none; }
+.nw-private .nw-big.nw-amt { filter: blur(16px); color: transparent !important; text-shadow: 0 0 22px var(--color-fg-muted); }
+.nw-private .nw-yaxis text { filter: url(#nw-blur); }
+@media (prefers-reduced-motion: no-preference) { .nw .nw-amt { transition: filter .2s; } }
+.nw-period-head { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.nw-alloc-item > summary { list-style: none; cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
+.nw-alloc-item > summary::-webkit-details-marker { display: none; }
+.nw-alloc-item > summary .nw-alloc-row > span:first-child::before { content: '▸'; display: inline-block; width: 1.1em; color: var(--color-fg-muted); transition: transform .15s; }
+.nw-alloc-item[open] > summary .nw-alloc-row > span:first-child::before { transform: rotate(90deg); }
+.nw-alloc-list { margin: var(--cds-gap-sm) 0 0 1.1em; display: flex; flex-direction: column; }
+.nw-alloc-pos { display: grid; grid-template-columns: 1fr auto auto; gap: 2px var(--cds-gap-md); align-items: baseline; padding: 5px 0; border-top: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.nw-alloc-pos .nw-acct-sub { display: block; }
+.nw-pos { color: var(--color-ok); }
+.nw-neg { color: var(--color-bad); }
+.nw-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-md); }
+.nw-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.nw-sec-head { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; margin-bottom: var(--cds-gap-md); }
+.nw-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; }
+.nw-seg button { appearance: none; border: 0; background: transparent; cursor: pointer; padding: 5px 11px; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.nw-seg button + button { border-left: 1px solid var(--color-border-line); }
+.nw-seg button[aria-pressed="true"], .nw-seg button[aria-selected="true"] { background: var(--color-bg); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.nw-chart { position: relative; min-height: 270px; }
+.nw-chart svg { display: block; overflow: visible; }
+.nw-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.nw-chart .domain { display: none; }
+.nw-chart .tick line { stroke: var(--cds-chart-grid); }
+.nw-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 9px; font-size: var(--cds-font-size-caption); white-space: nowrap; font-variant-numeric: tabular-nums; z-index: 2; }
+.nw-tip .nw-tip-d { color: var(--cds-text-secondary); }
+.nw-alloc { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-height: 150px; }
+.nw-alloc-row { display: grid; grid-template-columns: 1fr auto auto; gap: 2px var(--cds-gap-md); align-items: baseline; font-variant-numeric: tabular-nums; }
+.nw-alloc-row .nw-bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--cds-chart-grid); overflow: hidden; }
+.nw-alloc-row .nw-bar > div { height: 100%; border-radius: 4px; }
+.nw-alloc-pct { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); min-width: 3.5em; text-align: right; }
+.nw-accts { display: flex; flex-direction: column; min-height: 150px; }
+.nw-acct { display: grid; grid-template-columns: minmax(0, 1fr) 5.5em 4.2em 5em; gap: 0 var(--cds-gap-md); align-items: start; padding: var(--cds-pad-sm) 0; border-top: 1px solid var(--color-border-line); font-variant-numeric: tabular-nums; }
+.nw-accts .nw-acct:first-child { border-top: 0; }
+.nw-acct-head { border-top: 0; padding-top: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); border-bottom: 1px solid var(--color-border-line); }
+.nw-acct-head span:not(:first-child), .nw-acct-num { text-align: right; white-space: nowrap; }
+.nw-acct-none { color: var(--color-fg-muted); }
+.nw-block { display: block; }
+.nw-acct-name { font-weight: var(--cds-font-weight-medium); }
+.nw-acct-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.nw-acct-val { text-align: right; }
+.nw-tablewrap { overflow-x: auto; }
+.nw-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+.nw-table th { text-align: right; font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.nw-table td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.nw-table th:first-child, .nw-table td:first-child { text-align: left; padding-left: 0; }
+.nw-table tr.nw-group td { padding-top: var(--cds-pad-md); font-weight: var(--cds-font-weight-medium); border-bottom: 1px solid var(--color-fg-muted); }
+.nw-table tr.nw-group td .nw-acct-sub { font-weight: 400; margin-left: 6px; }
+.nw-tick { display: block; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.nw-tabs { margin-bottom: var(--cds-gap-md); }
+.nw-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); align-items: end; }
+.nw-form fieldset { grid-column: 1 / -1; border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--cds-gap-md); }
+.nw-form legend { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 0 4px; }
+.nw-form label { display: flex; flex-direction: column; gap: 4px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.nw-form input:not([type="checkbox"]) { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 7px 9px; width: 100%; }
+.nw-form .dash-select { width: 100%; }
+.nw-actions { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--cds-gap-md); flex-wrap: wrap; }
+.nw-btn { appearance: none; font: inherit; font-weight: var(--cds-font-weight-medium); cursor: pointer; border-radius: var(--cds-radius); padding: 8px 16px; border: 1px solid var(--color-fg); background: var(--color-fg); color: var(--color-bg); }
+.nw-btn[disabled] { opacity: .5; cursor: default; }
+.nw-link { appearance: none; border: 0; background: none; font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); cursor: pointer; text-decoration: underline; padding: 0; }
+.nw-msg { font-size: var(--cds-font-size-caption); margin: 0; }
+.nw-cash { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); grid-column: 1 / -1; }
+.nw-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.nw-orders { margin-top: var(--cds-gap-lg); padding-top: var(--cds-pad-md); border-top: 1px solid var(--color-border-line); }
+.nw-orders[open] summary { margin-bottom: var(--cds-gap-sm); }
+.nw details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.nw details ul { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding-left: 1.2em; line-height: 1.6; }
+@media print { .nw-update { display: none; } }
+
+/* Macrotrends: percentages next to the euro amounts, purchase weight under the current weight */
+.nw-table th .nw-sub2 { font-weight: 400; white-space: normal; }
+.nw-follow a { color: inherit; }
+.nw-alloc-row > .nw-amt, .nw-alloc-pos > .nw-amt { font-size: var(--cds-font-size-caption); text-align: right; }
+.nw-foot { margin-top: var(--cds-gap-sm); }
+.nw-table td.nw-name { white-space: normal; min-width: 11em; }
+.nw-acct { grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem 4rem; }
+.nw-allocsub { padding-left: 1.1em; }
+.nw-unit { white-space: nowrap; }
+.nw-logo { width: 44px; height: 44px; border-radius: 10px; display: block; }
+@media (max-width: 620px) {
+  .nw-table { font-size: var(--cds-font-size-caption); }
+  .nw-table th, .nw-table td { padding-left: 4px; padding-right: 4px; }
+  .nw-table th:last-child, .nw-table td:last-child { padding-right: 0; }
+  .nw-table td.nw-name { min-width: 6.5em; }
+  .nw-table .nw-unit { display: block; color: var(--color-fg-muted); }
+  .nw-table .nw-trend, .nw-table .nw-val, .nw-count { display: none; }
+  .nw-acct { grid-template-columns: minmax(0, 1fr) 3.9rem 3.8rem 3.7rem; gap: 0 8px; }
+}
+
+.nw .nw-big { font-size: 36px; letter-spacing: -.01em; }
+@media (max-width: 620px) { .nw .nw-big { font-size: 30px; } .nw-card { padding: 14px 12px; } }
+@media (max-width: 345px) { .nw .nw-table, .nw .nw-table th, .nw .nw-table .nw-tick { font-size: 11px; } .nw .nw-table th, .nw .nw-table td { padding-left: 2px; padding-right: 2px; } .nw .nw-table td.nw-name { min-width: 5.5em; } .nw-acct { grid-template-columns: minmax(0, 1fr) 3.7rem 3.6rem 3.5rem; gap: 0 6px; } }
+</style>
+</head>
+<body>
+<p id="melding" role="status">Cijfers worden geladen…</p>
+<div id="app" hidden>
+<div class="nw">
+  <header class="nw-head" id="top">
+    <div class="nw-title">
+      <img class="nw-logo" src="data:image/png;base64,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" alt="" width="44" height="44">
+      <h1>Macrotrends</h1>
+    </div>
+    <p class="nw-note">Koersen van <span data-draw="pricesAt">—</span> · elke ochtend automatisch bijgewerkt, van dinsdag tot zaterdag</p>
+  </header>
+
+  <section class="nw-card" id="overview">
+    <div class="nw-hero-top">
+      <div id="kpi-value">
+        <div class="nw-kpi-label">Waarde portefeuille</div>
+        <div class="nw-big nw-amt" data-draw="kValue" data-source="summary" data-field="value" data-row="0">—</div>
+        <div class="nw-big-sub">
+          <span class="nw-muted" data-phase="before">start op <span data-draw="kStartDate">—</span></span>
+          <span class="nw-muted" data-phase="after" hidden>gestart met <span class="nw-amt" data-draw="kStartVal" data-source="summary" data-field="start" data-row="0">—</span> op <span data-draw="kStartDate">—</span></span>
+        </div>
+      </div>
+      <div id="kpi-result">
+        <div class="nw-period-head">
+          <div class="nw-kpi-label">Resultaat portefeuille</div>
+          <div class="nw-seg nw-period" role="group" aria-label="Periode van het resultaat">
+            <button type="button" data-period="d" aria-pressed="true">1D</button>
+            <button type="button" data-period="w" aria-pressed="false">1W</button>
+            <button type="button" data-period="m" aria-pressed="false">1M</button>
+            <button type="button" data-period="y" aria-pressed="false">Dit jaar</button>
+          </div>
+        </div>
+        <div data-period-panel="d">
+          <div class="nw-big nw-amt" data-draw="kDay1" data-source="summary" data-field="day1" data-row="0">—</div>
+          <div class="nw-big-sub"><span data-phase="after" hidden><span class="nw-amt" data-draw="kDay1Eur" data-source="summary" data-field="day1Eur" data-row="0">—</span> </span><span class="nw-muted">op de laatste beursdag</span></div>
+          <div class="nw-big-sub nw-muted" data-phase="after" hidden>S&amp;P 500 in euro <span class="nw-amt" data-draw="kD1Spx" data-source="summary" data-field="day1Spx" data-row="0">—</span></div>
+        </div>
+        <div data-period-panel="w" hidden>
+          <div class="nw-big nw-amt" data-draw="kW1" data-source="summary" data-field="week" data-row="0">—</div>
+          <div class="nw-big-sub"><span class="nw-amt" data-draw="kW1Eur" data-source="summary" data-field="weekEur" data-row="0">—</span> <span class="nw-muted">sinds <span data-draw="kW1From">—</span></span></div>
+          <div class="nw-big-sub nw-muted" data-phase="after" hidden>S&amp;P 500 in euro <span class="nw-amt" data-draw="kW1Spx" data-source="summary" data-field="weekSpx" data-row="0">—</span></div>
+        </div>
+        <div data-period-panel="m" hidden>
+          <div class="nw-big nw-amt" data-draw="kM1" data-source="summary" data-field="month" data-row="0">—</div>
+          <div class="nw-big-sub"><span class="nw-amt" data-draw="kM1Eur" data-source="summary" data-field="monthEur" data-row="0">—</span> <span class="nw-muted">sinds <span data-draw="kM1From">—</span></span></div>
+          <div class="nw-big-sub nw-muted" data-phase="after" hidden>S&amp;P 500 in euro <span class="nw-amt" data-draw="kM1Spx" data-source="summary" data-field="monthSpx" data-row="0">—</span></div>
+        </div>
+        <div data-period-panel="y" hidden>
+          <div class="nw-big nw-amt" data-draw="kY1" data-source="summary" data-field="year" data-row="0">—</div>
+          <div class="nw-big-sub"><span class="nw-amt" data-draw="kY1Eur" data-source="summary" data-field="yearEur" data-row="0">—</span> <span class="nw-muted">sinds <span data-draw="kY1From">—</span></span></div>
+          <div class="nw-big-sub nw-muted" data-phase="after" hidden>S&amp;P 500 in euro <span class="nw-amt" data-draw="kY1Spx" data-source="summary" data-field="yearSpx" data-row="0">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="nw-stats">
+      <div id="kpi-start">
+        <div class="nw-kpi-label">Sinds de start</div>
+        <div class="nw-stat-value nw-amt" data-draw="kStart" data-source="summary" data-field="sinceStart" data-row="0">—</div>
+        <div class="nw-stat-sub"><span class="nw-amt" data-draw="kStartEur" data-source="summary" data-field="sinceStartEur" data-row="0">—</span> op <span class="nw-amt" data-draw="kStartVal" data-source="summary" data-field="start" data-row="0">—</span></div>
+      </div>
+      <div id="kpi-spx">
+        <div class="nw-kpi-label">S&amp;P 500 in euro</div>
+        <div class="nw-stat-value nw-amt" data-draw="kSpx" data-source="summary" data-field="spx" data-row="0">—</div>
+        <div class="nw-stat-sub"><span data-phase="before">vanaf <span data-draw="kStartDate">—</span></span><span data-phase="after" hidden><span class="nw-amt" data-draw="kStartVal" data-source="summary" data-field="start" data-row="0">—</span> werd <span class="nw-amt" data-draw="kSpxVal" data-source="summary" data-field="spxVal" data-row="0">—</span></span></div>
+      </div>
+      <div id="kpi-diff">
+        <div class="nw-kpi-label">Tegenover de S&amp;P 500</div>
+        <div class="nw-stat-value nw-amt" data-draw="kDiff" data-source="summary" data-field="spxDiff" data-row="0">—</div>
+        <div class="nw-stat-sub"><span data-phase="before">vergelijking vanaf <span data-draw="kStartDate">—</span></span><span data-phase="after" hidden>op het slot van <span data-draw="kSpxAt">—</span></span></div>
+      </div>
+      <div id="kpi-cash">
+        <div class="nw-kpi-label">Cash</div>
+        <div class="nw-stat-value nw-amt" data-draw="kCashEur" data-source="summary" data-field="cashEur" data-row="0">—</div>
+        <div class="nw-stat-sub"><span data-draw="kCash" data-source="summary" data-field="cash" data-row="0">—</span> van de portefeuille</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="nw-grid2">
+    <section class="nw-card" id="allocation">
+      <div class="nw-sec-head"><h2 class="nw-h2">Verdeling per macrotrend</h2></div>
+      <div class="nw-alloc" data-draw="alloc" data-source="allocation holdings"></div>
+    </section>
+    <section class="nw-card" id="accounts">
+      <div class="nw-sec-head"><h2 class="nw-h2">Blokken</h2></div>
+      <div class="nw-acct nw-acct-head" aria-hidden="true"><span>Blok</span><span>Waarde</span><span>Resultaat</span><span>Vandaag</span></div>
+      <div class="nw-accts" data-draw="accts" data-source="accountTotals"></div>
+    </section>
+  </div>
+
+  <section class="nw-card" id="holdings">
+    <div class="nw-sec-head">
+      <h2 class="nw-h2">Posities</h2>
+      <p class="nw-note nw-follow">Posities, aankoopgewichten en advies volgen de <a data-sheet target="_blank" rel="noopener noreferrer">Google Sheet</a></p>
+    </div>
+    <div class="nw-tablewrap">
+      <table class="nw-table" data-source="holdings" data-row-key="id">
+        <thead><tr>
+          <th data-field="name">Positie</th>
+          <th data-field="value" class="nw-val">Waarde</th>
+          <th data-field="price">Koers<span class="nw-sub2">instap</span></th>
+          <th data-field="result">Resultaat</th>
+          <th data-field="change1d">1 dag</th>
+          <th data-field="weight">Gewicht<span class="nw-sub2">bij aankoop</span></th>
+        </tr></thead>
+        <tbody data-draw="holdingsRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details id="how">
+    <summary>Zo worden de cijfers berekend</summary>
+    <ul>
+      <li>Gewicht bij aankoop = het percentage in de Google Sheet. Het verandert nooit met de koers. Alle aankoopgewichten en cash samen zijn 100%.</li>
+      <li>Gewicht = wat een positie nu telt: gewicht bij aankoop × (laatste koers ÷ instapkoers), gedeeld door dezelfde som voor de hele portefeuille, cash inbegrepen. Een positie die aan 3% gekocht is en verdubbelde, telt voor 6 delen, en het totaal groeit mee.</li>
+      <li>Waarde portefeuille: op de startdatum wordt het startkapitaal aan die gewichten verdeeld over alle posities en cash, op de laatste slotkoersen ervoor. Vanaf dan heeft elke positie een vast aantal stukken, zodat waarde en gewicht de koers en de wisselkoers volgen. Tot de startdatum toont deze pagina hoe het kapitaal vandaag verdeeld zou worden.</li>
+      <li>Verdwijnt een positie na de start uit de Google Sheet, dan wordt ze cash aan de verkoopkoers of de laatste koers. Een nieuwe positie wordt gekocht voor haar percentage van de waarde op dat moment. Bij een gewijzigd percentage wordt het verschil gekocht of verkocht. Kosten, rente op cash en dividenden na de start tellen niet mee.</li>
+      <li>1D = de verandering in euro van alle posities op hun laatste beursdag, opgeteld. Dat blijft leeg tot minstens 90% van de belegde waarde een dagverandering heeft. "Vandaag" bij Blokken werkt op dezelfde manier.</li>
+      <li>1W en 1M vergelijken met de laatste waarde die 7 of 30 dagen geleden bewaard is, Dit jaar met de laatste waarde van het vorige jaar.</li>
+      <li>Resultaat = laatste koers ÷ instapkoers − 1, in de munt van de positie. Ontvangen dividenden zijn in de Google Sheet al van de instapkoers afgetrokken.</li>
+      <li>S&amp;P 500 in euro = wat hetzelfde startkapitaal waard zou zijn in de S&amp;P 500, gekocht op dezelfde slotkoersen en omgerekend aan dezelfde wisselkoers als de portefeuille. Het is de koersindex: dividenden tellen aan beide kanten niet mee.</li>
+      <li>Tegenover de S&amp;P 500 = waarde portefeuille − dat bedrag, beide op hetzelfde slot. De slotstand komt elke ochtend van FRED (Federal Reserve Bank of St. Louis).</li>
+      <li>Edelmetalen zijn genoteerd per troy ounce in dollar. Londense aandelen noteren in pence (GBX).</li>
+      <li>Van dinsdag tot zaterdag om 07:01 worden posities, gewichten, advies en aandelenkoersen uit de Google Sheet gelezen. Goud, zilver en wisselkoersen komen van Alpha Vantage, platina van een koerspagina voor edelmetaal. Daarna wordt de waarde van de vorige beursdag bewaard.</li>
+    </ul>
+  </details>
+</div>
+</div>
+<script>
+// De berekeningen en tekeningen, gelijk aan de app
+const app = (dash, d3) => {
+
+window.NW = (() => {
+  const L = 'nl-BE';
+  const e0 = new Intl.NumberFormat(L, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+  const e2 = new Intl.NumberFormat(L, { style: 'currency', currency: 'EUR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const ok = (v) => v != null && isFinite(v);
+  const sign = (v) => (v > 0 ? '+' : v < 0 ? '−' : '');
+  const fix = (v, d) => v.toLocaleString(L, { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (v, d = 1) => ok(v) ? fix(v * 100, d) + '%' : '—';
+  // a value that rounds to zero gets no sign
+  const signed = (v, d) => sign(Number(v.toFixed(d))) + fix(Math.abs(v), d);
+  return {
+    ok,
+    eur: (v) => ok(v) ? e0.format(v) : '—',
+    eur2: (v) => ok(v) ? e2.format(v) : '—',
+    seur: (v) => ok(v) ? sign(Math.round(v)) + e0.format(Math.abs(v)) : '—',
+    pct,
+    spct: (v, d = 1) => ok(v) ? signed(v * 100, d) + '%' : '—',
+    weight: (v) => ok(v) ? (v * 100).toLocaleString(L, { maximumFractionDigits: 1 }) + '%' : '—',
+    num: (v, d = 1) => ok(v) ? fix(v, d) : '—',
+    price: (v, cur) => ok(v) ? (v.toLocaleString(L, { minimumFractionDigits: v < 1 ? 3 : 2, maximumFractionDigits: v < 1 ? 4 : 2 }) + ' ' + (cur || '')).trim() : '—',
+    tone: (el, v) => { el.classList.toggle('nw-pos', ok(v) && v > 0); el.classList.toggle('nw-neg', ok(v) && v < 0); },
+    today: () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
+    day: (s) => { const [y, m, d] = String(s || '').slice(0, 10).split('-').map(Number); return d ? `${d} ${['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][m - 1]} ${y}` : '—'; },
+    show: (key, on) => document.querySelectorAll(`[data-msg="${key}"]`).forEach((p) => { p.hidden = !on; }),
+    hideAll: (prefix) => document.querySelectorAll(`[data-msg^="${prefix}"]`).forEach((p) => { p.hidden = true; }),
+  };
+})();
+
+dash.calc('holdings', {
+  title: 'Posities',
+  description: 'Per positie: gewicht bij aankoop uit de Google Sheet, resultaat tegenover de instapkoers, en de waarde in euro en het gewicht in de portefeuille nu.',
+  inputs: ['assets', 'prices', 'accounts', 'fx', 'settings', 'ledger'],
+  fn: (assets, prices, accounts, fx, settings, ledger) => {
+    const num = (v) => (v == null || v === '' || !isFinite(Number(v)) ? null : Number(v));
+    const acc = Object.fromEntries(accounts.map((a) => [a.id, a]));
+    // pence volgen het pond, euro beweegt niet
+    const rate = (cur) => (cur === 'EUR' ? { eurPerUnit: 1 } : fx.find((f) => f.id === (cur === 'GBX' ? 'GBP' : cur)) || {});
+    const book = ledger[0] || null;
+    const held = book ? (typeof book.positions === 'string' ? JSON.parse(book.positions) : book.positions) : null;
+    const rows = [...assets].sort((a, b) => (a.order ?? 999) - (b.order ?? 999)).map((a) => {
+      const pr = prices.find((x) => x.id === a.id) || {}, fr = rate(a.currency);
+      const price = num(pr.price), entry = num(a.entry), bought = num(a.weight) || 0, day = num(pr.change1d), eur = num(fr.eurPerUnit);
+      const result = price != null && entry > 0 ? price / entry - 1 : null;
+      const units = held && held[a.id] ? num(held[a.id].units) : null;
+      return {
+        id: a.id, name: a.name, ticker: a.ticker || '', account: a.account, accountName: (acc[a.account] || {}).name || a.account,
+        category: a.category || 'Overige', advice: a.advice || '', currency: a.currency || '', per: pr.per || '',
+        entry, price, bought, result, contribution: result == null ? null : bought * result,
+        part: bought * (1 + (result || 0)), units,
+        value: units != null && price != null && eur > 0 ? units * price * eur * (a.currency === 'GBX' ? 0.01 : 1) : null,
+        change1d: day, // in euro enkel voor beursdagen na de start
+        dayEur: day == null || (held && pr.at && pr.at < (settings[0] || {}).startDate) ? null : (1 + day) * (1 + (num(fr.change1d) || 0)) - 1,
+        priceAt: pr.at || null, order: a.order ?? 999,
+      };
+    });
+    const cashPart = accounts.reduce((s, a) => s + (Number(a.weight) || 0), 0);
+    const parts = rows.reduce((s, r) => s + r.part, 0) + cashPart, start = Number((settings[0] || {}).startValue) || 0;
+    // voor de start: hoe het startkapitaal vandaag verdeeld zou worden
+    if (!held) rows.forEach((r) => { r.value = parts ? start * r.part / parts : null; });
+    const total = rows.reduce((s, r) => s + (r.value || 0), 0) + (held ? Number(book.cash) || 0 : parts ? start * cashPart / parts : 0);
+    rows.forEach((r) => { r.weight = total && r.value != null ? r.value / total : null; });
+    return rows;
+  },
+});
+
+dash.calc('worth', {
+  title: 'Belegd en cash',
+  description: 'Waarde in euro van alle posities, van cash en van beide samen.',
+  inputs: ['holdings', 'settings', 'ledger'],
+  fn: (holdings, settings, ledger) => {
+    const invested = holdings.reduce((s, h) => s + (h.value || 0), 0), start = Number((settings[0] || {}).startValue) || 0;
+    const cash = ledger[0] ? Number(ledger[0].cash) || 0 : start - invested;
+    return [{ invested, cash, total: invested + cash, started: !!ledger[0] }];
+  },
+});
+
+dash.calc('accountTotals', {
+  title: 'Totalen per blok',
+  description: 'Gewicht nu en bij aankoop, resultaat en dagverandering in euro van elk blok uit de Google Sheet.',
+  inputs: ['holdings', 'accounts', 'worth'],
+  fn: (holdings, accounts, worth) => [...accounts].sort((a, b) => (a.order ?? 99) - (b.order ?? 99)).map((a) => {
+    const { cash, total } = worth[0], hs = holdings.filter((h) => h.account === a.id);
+    const moved = hs.filter((h) => h.dayEur != null), sum = (rows, f) => rows.reduce((s, h) => s + (f(h) || 0), 0);
+    const value = hs.length ? sum(hs, (h) => h.value) : a.id === 'cash' ? cash : 0;
+    const bought = hs.length ? sum(hs, (h) => h.bought) : Number(a.weight) || 0;
+    const day = sum(moved, (h) => h.value * h.dayEur / (1 + h.dayEur));
+    const full = hs.length && value && sum(moved, (h) => h.value) / value >= 0.9;
+    return {
+      id: a.id, name: a.name, positions: hs.length, value, weight: total ? value / total : null, bought,
+      result: hs.length && bought ? sum(hs, (h) => h.contribution) / bought : null,
+      day1: full ? day / (value - day) : null, day1Eur: full && worth[0].started ? day : null,
+    };
+  }),
+});
+
+dash.calc('allocation', {
+  title: 'Verdeling per macrotrend',
+  description: 'Gewicht nu, gewicht bij aankoop en resultaat per macrotrend, met cash.',
+  inputs: ['holdings', 'accounts', 'worth'],
+  fn: (holdings, accounts, worth) => {
+    const by = {}, { cash, total } = worth[0];
+    holdings.forEach((h) => { const g = by[h.category] || (by[h.category] = { value: 0, bought: 0, sum: 0 }); g.value += h.value || 0; g.bought += h.bought; g.sum += h.contribution || 0; });
+    const rows = Object.entries(by).map(([category, g]) => ({ category, value: g.value, share: total ? g.value / total : null, bought: g.bought, result: g.bought ? g.sum / g.bought : null }));
+    rows.push({ category: 'Cash', value: cash, share: total ? cash / total : null, bought: accounts.reduce((s, a) => s + (Number(a.weight) || 0), 0), result: null });
+    return rows.sort((a, b) => b.share - a.share);
+  },
+});
+
+dash.calc('historyDays', {
+  title: 'Dagwaarde',
+  description: 'Per beursdag de bewaarde waarde van de portefeuille en wat het startkapitaal waard zou zijn in de S&P 500, beide in euro.',
+  inputs: ['history'],
+  fn: (history) => history.flatMap((m) => {
+    const read = (v) => (typeof v === 'string' ? JSON.parse(v) : v || {}), days = read(m.days), spx = read(m.spx);
+    return Object.entries(days).map(([d, v]) => ({ date: m.id + '-' + d, value: Number(v), spx: spx[d] == null ? null : Number(spx[d]) }));
+  }).filter((r) => isFinite(r.value)).sort((a, b) => a.date.localeCompare(b.date)),
+});
+
+dash.calc('summary', {
+  title: 'Overzicht portefeuille',
+  description: 'Waarde van de portefeuille in euro en de verandering per periode, naast hetzelfde kapitaal in de S&P 500.',
+  inputs: ['holdings', 'worth', 'historyDays', 'settings', 'benchmark'],
+  fn: (holdings, worth, historyDays, settings, benchmark) => {
+    const d = new Date();
+    const ymd = (t) => t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+    const { invested, cash, total: value, started } = worth[0];
+    const start = Number((settings[0] || {}).startValue) || null, startDate = (settings[0] || {}).startDate || null;
+    const moved = holdings.filter((h) => h.dayEur != null && h.value);
+    const known = moved.reduce((s, h) => s + h.value, 0), day = moved.reduce((s, h) => s + h.value * h.dayEur / (1 + h.dayEur), 0);
+    const full = invested > 0 && known / invested >= 0.9;
+    const first = historyDays[0] || null;
+    const savedBy = (at) => [...historyDays].reverse().find((h) => h.date <= at) || null;
+    const back = (days) => { const t = new Date(d); t.setDate(t.getDate() - days); return savedBy(ymd(t)); };
+    const since = (row) => (started && row && row.value ? { pct: value / row.value - 1, eur: value - row.value, from: row.date } : { pct: null, eur: null, from: null });
+    const wk = since(back(7)), mo = since(back(30));
+    const yr = since(savedBy((d.getFullYear() - 1) + '-12-31') || (first && first.date.startsWith(String(d.getFullYear())) ? first : null));
+    const dates = holdings.map((h) => h.priceAt).filter(Boolean).sort();
+    // S&P 500: enkel dagen met een slotstand van beide, zodat ze altijd op hetzelfde slot vergeleken worden
+    const both = started ? historyDays.filter((h) => h.spx > 0) : [], bm = both[both.length - 1] || null, prev = both[both.length - 2] || null;
+    const spxFrom = (from) => { const r = from && [...both].reverse().find((h) => h.date <= from); return r && r !== bm ? bm.spx / r.spx - 1 : null; };
+    const lastDay = historyDays.length ? historyDays[historyDays.length - 1].date : null;
+    const live = holdings.some((h) => !h.per && h.priceAt > lastDay); // de pijl is gebruikt na het laatste slot
+    return [{
+      started, value, start, startDate,
+      day1: full ? day / (value - day) : null, day1Eur: full && started ? day : null,
+      week: wk.pct, weekEur: wk.eur, weekFrom: wk.from, month: mo.pct, monthEur: mo.eur, monthFrom: mo.from,
+      year: yr.pct, yearEur: yr.eur, yearFrom: yr.from,
+      sinceStart: started && start ? value / start - 1 : null, sinceStartEur: started && start ? value - start : null,
+      day1Spx: bm && prev && bm.date === lastDay && !live ? bm.spx / prev.spx - 1 : null,
+      weekSpx: spxFrom(wk.from), monthSpx: spxFrom(mo.from), yearSpx: spxFrom(yr.from),
+      spx: bm && start ? bm.spx / start - 1 : null, spxVal: bm ? bm.spx : null, spxDiff: bm ? bm.value - bm.spx : null,
+      spxAt: bm ? bm.date : null, spxClose: (benchmark[0] || {}).at || null,
+      cash: value ? cash / value : null, cashEur: cash, pricesTo: dates[dates.length - 1] || null,
+    }];
+  },
+});
+
+
+(() => {
+  const N = window.NW;
+  const S = () => { const s = dash.data('summary'); return s.status === 'ok' && s.data && s.data[0] ? s.data[0] : null; };
+  const text = (name, fn, toneFn) => dash.draw(name, (el) => {
+    const s = S();
+    el.classList.toggle('dash-skeleton', dash.data('summary').status === 'loading');
+    if (!s) { el.textContent = '—'; return; }
+    el.textContent = fn(s);
+    if (toneFn) N.tone(el, toneFn(s));
+  });
+  text('pricesAt', (s) => N.day(s.pricesTo));
+  text('kValue', (s) => N.eur(s.value));
+  text('kStartDate', (s) => N.day(s.startDate));
+  text('kStartVal', (s) => N.eur(s.start));
+  text('kDay1', (s) => N.spct(s.day1, 2), (s) => s.day1);
+  text('kDay1Eur', (s) => N.seur(s.day1Eur), (s) => s.day1Eur);
+  text('kW1', (s) => N.spct(s.week, 2), (s) => s.week);
+  text('kW1Eur', (s) => N.seur(s.weekEur), (s) => s.weekEur);
+  text('kW1From', (s) => N.day(s.weekFrom));
+  text('kM1', (s) => N.spct(s.month, 2), (s) => s.month);
+  text('kM1Eur', (s) => N.seur(s.monthEur), (s) => s.monthEur);
+  text('kM1From', (s) => N.day(s.monthFrom));
+  text('kY1', (s) => N.spct(s.year, 2), (s) => s.year);
+  text('kY1Eur', (s) => N.seur(s.yearEur), (s) => s.yearEur);
+  text('kY1From', (s) => N.day(s.yearFrom));
+  text('kStart', (s) => N.spct(s.sinceStart, 2), (s) => s.sinceStart);
+  text('kStartEur', (s) => N.seur(s.sinceStartEur), (s) => s.sinceStartEur);
+  text('kSpx', (s) => N.spct(s.spx, 2), (s) => s.spx);
+  text('kSpxVal', (s) => N.eur(s.spxVal));
+  text('kDiff', (s) => N.seur(s.spxDiff), (s) => s.spxDiff);
+  text('kSpxAt', (s) => N.day(s.spxAt));
+  text('kD1Spx', (s) => N.spct(s.day1Spx, 2), (s) => s.day1Spx);
+  text('kW1Spx', (s) => N.spct(s.weekSpx, 2), (s) => s.weekSpx);
+  text('kM1Spx', (s) => N.spct(s.monthSpx, 2), (s) => s.monthSpx);
+  text('kY1Spx', (s) => N.spct(s.yearSpx, 2), (s) => s.yearSpx);
+  text('kCash', (s) => N.pct(s.cash));
+  text('kCashEur', (s) => N.eur(s.cashEur));
+  // wording before and after the start date
+  dash.onData(() => {
+    const s = S();
+    document.querySelectorAll('[data-phase]').forEach((e) => { e.hidden = (e.dataset.phase === 'after') !== !!(s && s.started); });
+  });
+
+  const setPrivate = (on) => {
+    document.querySelectorAll('.nw').forEach((r) => r.classList.toggle('nw-private', on));
+    document.querySelectorAll('.nw-eye:not(.nw-refresh)').forEach((b) => {
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', on ? 'Cijfers tonen' : 'Cijfers verbergen');
+    });
+  };
+  let priv = false;
+  try { priv = localStorage.getItem('nw-private') === '1'; } catch {}
+  setPrivate(priv);
+  document.querySelectorAll('.nw-eye:not(.nw-refresh)').forEach((b) => b.addEventListener('click', () => {
+    priv = !priv; setPrivate(priv);
+    try { localStorage.setItem('nw-private', priv ? '1' : '0'); } catch {}
+  }));
+  document.querySelectorAll('.nw-period button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.nw-period button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('[data-period-panel]').forEach((p) => { p.hidden = p.dataset.periodPanel !== b.dataset.period; });
+  }));
+})();
+
+
+(() => {
+  const N = window.NW;
+  const failed = (el) => { const p = document.createElement('p'); p.className = 'nw-empty'; p.textContent = 'Laden mislukt'; el.append(p); };
+
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  const openCats = new Set();
+  dash.draw('alloc', (el) => {
+    const a = dash.data('allocation');
+    el.replaceChildren();
+    if (a.status !== 'ok' || !a.data) { if (a.status === 'error') failed(el); return; }
+    const hold = dash.data('holdings').data || [];
+    const mark = (e, field, cat) => Object.assign(e.dataset, { source: 'allocation', field, where: 'category=' + encodeURIComponent(cat) });
+    a.data.forEach((r, i) => {
+      const item = mk('details', 'nw-alloc-item');
+      item.open = openCats.has(r.category);
+      item.addEventListener('toggle', () => { if (item.open) openCats.add(r.category); else openCats.delete(r.category); });
+      const sum = mk('summary'), list = mk('div', 'nw-alloc-list');
+      const members = hold.filter((h) => h.category === r.category).sort((p, q) => q.value - p.value || p.order - q.order);
+      members.forEach((h) => {
+        const pr = mk('div', 'nw-alloc-pos');
+        const nm = mk('span', null, h.name + (h.ticker ? ' (' + h.ticker + ')' : ''));
+        nm.append(mk('span', 'nw-acct-sub', N.weight(h.bought) + ' bij aankoop' + (h.advice ? ' · ' + h.advice : '')));
+        pr.append(nm, mk('span', 'nw-amt', N.eur(h.value)), mk('span', 'nw-alloc-pct', N.pct(h.weight))); list.append(pr);
+      });
+      if (!members.length) list.append(mk('p', 'nw-empty', 'Niet belegd.'));
+      const row = mk('div', 'nw-alloc-row');
+      const nm = mk('span', null, r.category), sub = mk('span', 'nw-acct-sub nw-block nw-allocsub', N.weight(r.bought) + ' bij aankoop');
+      if (r.result != null) { const res = mk('span', 'nw-amt', N.spct(r.result)); N.tone(res, r.result); mark(res, 'result', r.category); sub.append(' · ', res); }
+      nm.append(sub);
+      const v = mk('span', 'nw-amt', N.eur(r.value)); mark(v, 'value', r.category);
+      const p = mk('span', 'nw-alloc-pct', N.pct(r.share)); mark(p, 'share', r.category);
+      const bar = mk('div', 'nw-bar'), fill = mk('div'); fill.style.width = Math.max(0, Math.min(100, 100 * r.share)) + '%';
+      fill.style.background = r.category === 'Cash' ? 'var(--cds-chart-muted)' : dash.colors[i % dash.colors.length];
+      bar.append(fill); row.append(nm, v, p, bar);
+      sum.append(row); item.append(sum, list); el.append(item);
+    });
+  });
+
+  dash.draw('accts', (el) => {
+    const a = dash.data('accountTotals');
+    el.replaceChildren();
+    if (a.status !== 'ok' || !a.data) { if (a.status === 'error') failed(el); return; }
+    const mark = (e, field, w) => Object.assign(e.dataset, { source: 'accountTotals', field, where: w });
+    a.data.forEach((r) => {
+      const w = 'id=' + encodeURIComponent(r.id);
+      const row = mk('div', 'nw-acct'), l = mk('div');
+      const sub = mk('div', 'nw-acct-sub');
+      if (r.positions) sub.append(mk('span', 'nw-count', `${r.positions} ${r.positions > 1 ? 'posities' : 'positie'} · `));
+      sub.append(N.weight(r.bought) + ' bij aankoop'); l.append(mk('div', 'nw-acct-name', r.name), sub);
+      const v = mk('div', 'nw-acct-num'), ve = mk('span', 'nw-amt', N.eur(r.value)), vw = mk('span', 'nw-acct-sub nw-block', N.pct(r.weight));
+      mark(ve, 'value', w); mark(vw, 'weight', w); v.append(ve, vw);
+      const cell = (value, field, d) => {
+        const c = mk('div', 'nw-acct-num');
+        if (value == null) { c.append(mk('span', 'nw-acct-none', '–')); return c; }
+        const s = mk('span', 'nw-amt', N.spct(value, d)); N.tone(s, value); mark(s, field, w); c.append(s); return c;
+      };
+      const day = cell(r.day1, 'day1', 2);
+      if (r.day1Eur != null) { const de = mk('span', 'nw-acct-sub nw-block nw-amt', N.seur(r.day1Eur)); mark(de, 'day1Eur', w); day.append(de); }
+      row.append(l, v, cell(r.result, 'result', 1), day); el.append(row);
+    });
+  });
+
+  dash.draw('holdingsRows', (tb) => {
+    const h = dash.data('holdings'), at = dash.data('accountTotals');
+    tb.replaceChildren();
+    const note = (msg) => { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.className = 'nw-empty'; td.textContent = msg; };
+    if (h.status !== 'ok' || !h.data) { if (h.status === 'error') note('Laden mislukt'); return; }
+    if (!h.data.length) { note('Nog geen posities. Druk op de pijl naast de titel om de Google Sheet te lezen.'); return; }
+    const blocks = at.status === 'ok' && at.data ? at.data : [];
+    const order = blocks.map((a) => a.id);
+    const groups = d3.groups(h.data, (r) => r.account).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+    groups.forEach(([acc, rows]) => {
+      const info = blocks.find((a) => a.id === acc);
+      const g = tb.insertRow(); g.className = 'nw-group';
+      const gc = g.insertCell(); gc.colSpan = 6; gc.textContent = rows[0].accountName;
+      if (info) { const gs = mk('span', 'nw-acct-sub'); gs.append(mk('span', 'nw-amt', N.eur(info.value)), ' · ' + N.pct(info.weight)); gc.append(gs); }
+      [...rows].sort((a, b) => b.value - a.value || a.order - b.order).forEach((r) => {
+        const tr = tb.insertRow(); tr.dataset.key = encodeURIComponent(r.id);
+        const c0 = tr.insertCell(); c0.className = 'nw-name'; c0.textContent = r.name;
+        const sub = mk('span', 'nw-tick', r.ticker);
+        if (r.category) sub.append(mk('span', 'nw-trend', ' · ' + r.category));
+        if (r.advice) sub.append(' · ' + r.advice);
+        c0.append(sub);
+        const cv = tr.insertCell(); cv.className = 'nw-val nw-amt'; cv.textContent = N.eur(r.value);
+        const c1 = tr.insertCell(); c1.textContent = N.price(r.price);
+        if (r.price != null && r.currency) c1.append(' ', mk('span', 'nw-unit', r.currency + (r.per ? '/oz' : '')));
+        c1.append(mk('span', 'nw-tick', N.price(r.entry)));
+        const c2 = tr.insertCell(); c2.append(mk('span', 'nw-amt', N.spct(r.result))); N.tone(c2, r.result);
+        const c3 = tr.insertCell(); c3.append(mk('span', 'nw-amt', N.spct(r.change1d, 2))); N.tone(c3, r.change1d);
+        const c4 = tr.insertCell(); c4.textContent = N.pct(r.weight); c4.append(mk('span', 'nw-tick', N.weight(r.bought)));
+      });
+    });
+  });
+})();
+
+};
+
+(async () => {
+  const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
+  const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
+  const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
+  new ResizeObserver(tell).observe(document.body);
+
+  // enkel in de pagina voor abonnees: de sleutel staat in de kaart op macrotrends.be, niet hier
+  const from = location.ancestorOrigins && location.ancestorOrigins.length ? location.ancestorOrigins[0] : document.referrer.replace(/^(https?:\/\/[^/]+).*$/, '$1');
+  const secret = location.hash.slice(1);
+  if (window.top === window || (from && !SITE.includes(from)) || !/^[\w-]{43}$/.test(secret)) {
+    say('De Reset Portefeuille is te volgen op macrotrends.be, voor abonnees.'); return;
+  }
+  try {
+    const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+    const answer = await fetch('data.json?' + Math.floor(Date.now() / 6e5), { cache: 'no-store' });
+    if (!answer.ok) throw new Error('data ' + answer.status);
+    const box = await answer.json(), ec = { name: 'ECDH', namedCurve: 'P-256' };
+    const mine = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: "UZidIJxg2Wf2DoCRa53o8RdblJdXEwjJKAafSPoN0iU", y: "afA_1whFRfcpZmEOqqQt9gjCoP5D8YqdeTjYbYn195g", d: secret }, ec, false, ['deriveBits']);
+    const theirs = await crypto.subtle.importKey('raw', bytes(box.pub), ec, false, []);
+    const shared = await crypto.subtle.importKey('raw', await crypto.subtle.deriveBits({ name: 'ECDH', public: theirs }, mine, 256), 'HKDF', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(), info: new TextEncoder().encode('macrotrends') }, shared, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const { docs, sheet } = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.data))));
+
+    const calcs = {}, made = {}, draws = {};
+    const get = (id) => (calcs[id] ? (made[id] ??= calcs[id].fn(...calcs[id].inputs.map(get))) : docs[id] || []);
+    const dash = {
+      colors: ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'],
+      calc: (id, spec) => { calcs[id] = spec; },
+      data: (id) => ({ status: 'ok', data: get(id) }),
+      draw: (name, fn) => { if (fn) draws[name] = fn; document.querySelectorAll(`[data-draw="${name}"]`).forEach((el) => draws[name](el)); },
+      onData: (fn) => fn(),
+    };
+    const d3 = { groups: (rows, of) => [...rows.reduce((m, r) => m.set(of(r), [...(m.get(of(r)) || []), r]), new Map())] };
+    app(dash, d3);
+    document.querySelectorAll('[data-sheet]').forEach((a) => { a.href = sheet; });
+    document.getElementById('melding').hidden = true; document.getElementById('app').hidden = false;
+  } catch (e) {
+    console.error(e); say('De cijfers konden niet geladen worden. Herlaad de pagina of probeer het later opnieuw.');
+  }
+})();
+</script>
+</body>
+</html>
