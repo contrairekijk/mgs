@@ -130,7 +130,7 @@ a { color: inherit; }
 .nw-acct { grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem 4rem; }
 .nw-allocsub { padding-left: 1.1em; }
 .nw-unit { white-space: nowrap; }
-.nw-table .nw-unitline { display: none; }
+.nw-open, .nw-more { display: none; }
 .nw-logo { width: 44px; height: 44px; border-radius: 10px; display: block; }
 @media (max-width: 620px) {
   .nw-table { font-size: var(--cds-font-size-caption); }
@@ -139,17 +139,30 @@ a { color: inherit; }
   .nw-table th:first-child, .nw-table td:first-child { padding-left: 8px; }
   .nw-table th:last-child, .nw-table td:last-child { padding-right: 8px; }
   .nw-table td.nw-name { min-width: 6.5em; }
-  .nw-table .nw-unit { display: none; }
-  .nw-table .nw-unitline { display: block; }
   .nw .nw-trend, .nw .nw-wide { display: none; }
+  .nw-table tr[data-key] { cursor: pointer; }
+  .nw-table tr[data-key] td.nw-name { padding-left: calc(8px + 1em); }
+  .nw-open { display: inline-block; width: 1em; margin: 0 0 0 -1em; padding: 0; appearance: none; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; color: var(--color-fg-muted); }
+  .nw-open::before { content: '▸'; display: inline-block; transition: transform .15s; }
+  .nw-open[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .nw-table tr.nw-isopen td { border-bottom-color: transparent; }
+  .nw-more:not([hidden]) { display: table-row; }
+  .nw-table .nw-more td { padding: 0 8px 9px calc(8px + 1em); white-space: normal; text-align: left; }
+  .nw-more span { display: inline-block; color: var(--color-fg-muted); }
+  .nw-more span:first-child { margin-right: 14px; }
+  .nw-more b { font-weight: 400; color: var(--color-fg); margin-left: 3px; }
   .nw-acct { grid-template-columns: minmax(0, 1fr) 4.4rem 4.4rem; }
 }
 @container (max-width: 345px) {
+  .nw .nw-table th { font-size: 11px; }
   .nw-table th, .nw-table td { padding-left: 2px; padding-right: 2px; }
 }
 @container (max-width: 330px) {
   .nw .nw-table, .nw .nw-table th, .nw .nw-table .nw-tick, .nw .nw-table .nw-sub2 { font-size: 11px; }
   .nw-table td.nw-name { min-width: 5.5em; }
+}
+@container (max-width: 318px) {
+  .nw-table th, .nw-table td { padding-left: 1.5px; padding-right: 1.5px; }
 }
 
 .nw .nw-big { font-size: 36px; letter-spacing: -.01em; }
@@ -520,6 +533,18 @@ dash.calc('summary', {
   // on a phone the storage note in a name is left out
   const named = (el, name) => { const m = /^(.*?)(\s*\(opslag [^)]*\))(.*)$/i.exec(name); if (m) el.append(m[1], mk('span', 'nw-wide', m[2]), m[3]); else el.append(name); return el; };
 
+  // on a phone a position unfolds, like a macrotrend, to its entry price and purchase weight
+  const openRows = new Set();
+  const unfolds = (tr, r) => {
+    const more = tr.parentNode.insertRow(), btn = mk('button', 'nw-open'), cell = more.insertCell(); cell.colSpan = 6;
+    more.className = 'nw-more' + (tr.classList.contains('nw-buy') ? ' nw-buy' : '');
+    [['Instapprijs', N.quote(r.entry, r.currency)], ['Gewicht bij aankoop', N.weight(r.bought)]].forEach(([label, value]) => { const s = mk('span', null, label + ' '); s.append(mk('b', null, value)); cell.append(s, ' '); });
+    btn.type = 'button'; btn.setAttribute('aria-label', 'Instapprijs en gewicht bij aankoop van ' + r.name); tr.cells[0].prepend(btn);
+    const set = (on) => { more.hidden = !on; btn.setAttribute('aria-expanded', String(on)); tr.classList.toggle('nw-isopen', on); if (on) openRows.add(r.id); else openRows.delete(r.id); };
+    set(openRows.has(r.id));
+    tr.addEventListener('click', () => { if (btn.getClientRects().length) set(more.hidden); });
+  };
+
   const openCats = new Set();
   dash.draw('alloc', (el) => {
     const a = dash.data('allocation');
@@ -603,11 +628,12 @@ dash.calc('summary', {
         c0.append(sub);
         const cv = tr.insertCell(); cv.className = 'nw-val nw-amt'; cv.textContent = N.eur(r.value);
         const c1 = tr.insertCell(); c1.textContent = N.quote(r.price, r.currency);
-        if (r.price != null && r.per) c1.append(mk('span', 'nw-unit', '/oz'), mk('span', 'nw-tick nw-unitline', 'per oz'));
+        if (r.price != null && r.per) c1.append(mk('span', 'nw-unit nw-wide', '/oz'));
         c1.append(mk('span', 'nw-tick nw-wide', N.price(r.entry)));
         const c2 = tr.insertCell(); c2.append(mk('span', 'nw-amt', N.spct(r.result))); N.tone(c2, r.result);
         const c3 = tr.insertCell(); c3.className = 'nw-wide'; c3.append(mk('span', 'nw-amt', N.spct(r.change1d, 2))); N.tone(c3, r.change1d);
         const c4 = tr.insertCell(); c4.textContent = N.pct(r.weight); c4.append(mk('span', 'nw-tick nw-wide', N.weight(r.bought)));
+        unfolds(tr, r);
       });
     });
   });
@@ -616,7 +642,7 @@ dash.calc('summary', {
 };
 
 (() => {
-  const VERSIE = '382082b0f4eb';
+  const VERSIE = 'ab37aa0a9287';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
