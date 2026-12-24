@@ -124,28 +124,40 @@ a { color: inherit; }
 .nw-alloc-row > .nw-amt, .nw-alloc-pos > .nw-amt { font-size: var(--cds-font-size-caption); text-align: right; }
 .nw-foot { margin-top: var(--cds-gap-sm); }
 .nw-table td.nw-name { white-space: normal; min-width: 11em; }
-.nw-tablewrap { margin: 0 -10px; }
+.nw-tablewrap { margin: 0 -10px; container-type: inline-size; }
 .nw-table th:first-child, .nw-table td:first-child { padding-left: 10px; }
 .nw-table tr.nw-buy { background: rgba(46, 160, 67, .16); }
 .nw-acct { grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem 4rem; }
 .nw-allocsub { padding-left: 1.1em; }
 .nw-unit { white-space: nowrap; }
+.nw-table .nw-daysub, .nw-table .nw-unitline { display: none; }
+.nw-table .nw-tick.nw-pos { color: var(--color-ok); }
+.nw-table .nw-tick.nw-neg { color: var(--color-bad); }
 .nw-logo { width: 44px; height: 44px; border-radius: 10px; display: block; }
 @media (max-width: 620px) {
   .nw-table { font-size: var(--cds-font-size-caption); }
-  .nw-table th, .nw-table td { padding-left: 4px; padding-right: 4px; }
+  .nw-table th, .nw-table td { padding-left: 3px; padding-right: 3px; }
   .nw-tablewrap { margin: 0 -8px; }
   .nw-table th:first-child, .nw-table td:first-child { padding-left: 8px; }
   .nw-table th:last-child, .nw-table td:last-child { padding-right: 8px; }
   .nw-table td.nw-name { min-width: 6.5em; }
-  .nw-table .nw-unit { display: block; color: var(--color-fg-muted); }
-  .nw-table .nw-trend, .nw-table .nw-val, .nw-count { display: none; }
+  .nw-table .nw-unit { display: none; }
+  .nw-table .nw-unitline { display: block; }
+  .nw-table .nw-trend, .nw-table .nw-day, .nw-count { display: none; }
+  .nw-table .nw-daysub { display: block; }
   .nw-acct { grid-template-columns: minmax(0, 1fr) 3.9rem 3.8rem 3.7rem; gap: 0 8px; }
+}
+@container (max-width: 345px) {
+  .nw-table th, .nw-table td { padding-left: 2px; padding-right: 2px; }
+}
+@container (max-width: 334px) {
+  .nw .nw-table, .nw .nw-table th, .nw .nw-table .nw-tick, .nw .nw-table .nw-sub2 { font-size: 11px; }
+  .nw-table td.nw-name { min-width: 5.5em; }
 }
 
 .nw .nw-big { font-size: 36px; letter-spacing: -.01em; }
 @media (max-width: 620px) { .nw .nw-big { font-size: 30px; } .nw-card { padding: 14px 12px; } }
-@media (max-width: 345px) { .nw .nw-table, .nw .nw-table th, .nw .nw-table .nw-tick { font-size: 11px; } .nw .nw-table th, .nw .nw-table td { padding-left: 2px; padding-right: 2px; } .nw .nw-table th:first-child, .nw .nw-table td:first-child { padding-left: 8px; } .nw .nw-table th:last-child, .nw .nw-table td:last-child { padding-right: 8px; } .nw .nw-table td.nw-name { min-width: 5.5em; } .nw-acct { grid-template-columns: minmax(0, 1fr) 3.7rem 3.6rem 3.5rem; gap: 0 6px; } }
+@media (max-width: 345px) { .nw-acct { grid-template-columns: minmax(0, 1fr) 3.7rem 3.6rem 3.5rem; gap: 0 6px; } }
 </style>
 </head>
 <body>
@@ -236,8 +248,8 @@ a { color: inherit; }
           <th data-field="name">Positie</th>
           <th data-field="value" class="nw-val">Waarde</th>
           <th data-field="price">Koers<span class="nw-sub2">instap</span></th>
-          <th data-field="result">Resultaat</th>
-          <th data-field="change1d">1 dag</th>
+          <th data-field="result">Resultaat<span class="nw-sub2 nw-daysub">1 dag</span></th>
+          <th data-field="change1d" class="nw-day">1 dag</th>
           <th data-field="weight">Gewicht<span class="nw-sub2">bij aankoop</span></th>
         </tr></thead>
         <tbody data-draw="holdingsRows"></tbody>
@@ -269,7 +281,7 @@ a { color: inherit; }
       <li>Resultaat = laatste koers ÷ instapkoers − 1, in de munt van de positie. Ontvangen dividenden zijn in de Google Sheet al van de instapkoers afgetrokken.</li>
       <li>S&amp;P 500 in euro = wat hetzelfde startkapitaal waard zou zijn in de S&amp;P 500, gekocht op dezelfde slotkoersen en omgerekend aan dezelfde wisselkoers als de portefeuille. Het is de koersindex: dividenden tellen aan beide kanten niet mee.</li>
       <li>Tegenover de S&amp;P 500 = waarde portefeuille − dat bedrag, beide op hetzelfde slot. De slotstand komt elke ochtend van FRED (Federal Reserve Bank of St. Louis).</li>
-      <li>Edelmetalen zijn genoteerd per troy ounce in dollar. Londense aandelen noteren in pence (GBX).</li>
+      <li>Edelmetalen zijn genoteerd per troy ounce (oz) in dollar. C$ is de Canadese dollar. Londense aandelen noteren in pence (p).</li>
       <li>Van dinsdag tot zaterdag om 07:01 worden posities, gewichten, advies en aandelenkoersen uit de Google Sheet gelezen. Goud, zilver en wisselkoersen komen van Alpha Vantage, platina van een koerspagina voor edelmetaal. Daarna wordt de waarde van de vorige beursdag bewaard.</li>
     </ul>
   </details>
@@ -299,6 +311,8 @@ window.NW = (() => {
     weight: (v) => ok(v) ? (v * 100).toLocaleString(L, { maximumFractionDigits: 1 }) + '%' : '—',
     num: (v, d = 1) => ok(v) ? fix(v, d) : '—',
     price: (v, cur) => ok(v) ? (v.toLocaleString(L, { minimumFractionDigits: v < 1 ? 3 : 2, maximumFractionDigits: v < 1 ? 4 : 2 }) + ' ' + (cur || '')).trim() : '—',
+    // a price with the sign of its currency; London quotes in pence, an unknown currency keeps its code
+    quote(v, cur) { const s = { EUR: '€', USD: '$', CAD: 'C$', AUD: 'A$', BRL: 'R$' }[cur], n = this.price(v); return !ok(v) ? n : s ? s + '\u00a0' + n : cur ? n + '\u00a0' + (cur === 'GBX' ? 'p' : cur) : n; },
     tone: (el, v) => { el.classList.toggle('nw-pos', ok(v) && v > 0); el.classList.toggle('nw-neg', ok(v) && v < 0); },
     today: () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
     day: (s) => { const [y, m, d] = String(s || '').slice(0, 10).split('-').map(Number); return d ? `${d} ${['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][m - 1]} ${y}` : '—'; },
@@ -587,11 +601,12 @@ dash.calc('summary', {
         if (r.advice) sub.append(' · ' + r.advice);
         c0.append(sub);
         const cv = tr.insertCell(); cv.className = 'nw-val nw-amt'; cv.textContent = N.eur(r.value);
-        const c1 = tr.insertCell(); c1.textContent = N.price(r.price);
-        if (r.price != null && r.currency) c1.append(' ', mk('span', 'nw-unit', r.currency + (r.per ? '/oz' : '')));
+        const c1 = tr.insertCell(); c1.textContent = N.quote(r.price, r.currency);
+        if (r.price != null && r.per) c1.append(mk('span', 'nw-unit', '/oz'), mk('span', 'nw-tick nw-unitline', 'per oz'));
         c1.append(mk('span', 'nw-tick', N.price(r.entry)));
         const c2 = tr.insertCell(); c2.append(mk('span', 'nw-amt', N.spct(r.result))); N.tone(c2, r.result);
-        const c3 = tr.insertCell(); c3.append(mk('span', 'nw-amt', N.spct(r.change1d, 2))); N.tone(c3, r.change1d);
+        const ds = mk('span', 'nw-tick nw-daysub nw-amt', N.spct(r.change1d, 2)); N.tone(ds, r.change1d); c2.append(ds);
+        const c3 = tr.insertCell(); c3.className = 'nw-day'; c3.append(mk('span', 'nw-amt', N.spct(r.change1d, 2))); N.tone(c3, r.change1d);
         const c4 = tr.insertCell(); c4.textContent = N.pct(r.weight); c4.append(mk('span', 'nw-tick', N.weight(r.bought)));
       });
     });
