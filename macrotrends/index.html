@@ -268,11 +268,11 @@ a { color: inherit; }
 
   <div class="nw-grid2">
     <section class="nw-card" id="allocation">
-      <div class="nw-sec-head"><h2 class="nw-h2">Verdeling per macrotrend</h2></div>
+      <div class="nw-sec-head"><h2 class="nw-h2">Allocatie per sector</h2></div>
       <div class="nw-alloc" data-draw="alloc" data-source="allocation holdings"></div>
     </section>
     <section class="nw-card" id="accounts">
-      <div class="nw-sec-head"><h2 class="nw-h2">Blokken</h2></div>
+      <div class="nw-sec-head"><h2 class="nw-h2">Allocatie per activa</h2></div>
       <div class="nw-acct nw-acct-head" aria-hidden="true"><span>Blok</span><span>Waarde</span><span>Resultaat</span><span class="nw-wide">Vandaag</span></div>
       <div class="nw-accts" data-draw="accts" data-source="accountTotals"></div>
     </section>
@@ -285,7 +285,7 @@ a { color: inherit; }
       <li>Gewicht = wat een positie nu telt: gewicht bij aankoop × (laatste koers ÷ instapkoers), gedeeld door dezelfde som voor de hele portefeuille, cash inbegrepen. Een positie die aan 3% gekocht is en verdubbelde, telt voor 6 delen, en het totaal groeit mee.</li>
       <li>Waarde portefeuille: op de startdatum wordt het startkapitaal aan die gewichten verdeeld over alle posities en cash, op de laatste slotkoersen ervoor. Vanaf dan heeft elke positie een vast aantal stukken, zodat waarde en gewicht de koers en de wisselkoers volgen. Tot de startdatum toont deze pagina hoe het kapitaal vandaag verdeeld zou worden.</li>
       <li>Verdwijnt een positie na de start uit de Google Sheet, dan wordt ze cash aan de verkoopkoers of de laatste koers. Een nieuwe positie wordt gekocht voor haar percentage van de waarde op dat moment. Bij een gewijzigd percentage wordt het verschil gekocht of verkocht. Kosten, rente op cash en dividenden na de start tellen niet mee.</li>
-      <li>1D = de verandering in euro van alle posities op hun laatste beursdag, opgeteld. Dat blijft leeg tot minstens 90% van de belegde waarde een dagverandering heeft. "Vandaag" bij Blokken werkt op dezelfde manier.</li>
+      <li>1D = de verandering in euro van alle posities op hun laatste beursdag, opgeteld. Dat blijft leeg tot minstens 90% van de belegde waarde een dagverandering heeft. "Vandaag" bij Allocatie per activa werkt op dezelfde manier.</li>
       <li>1W en 1M vergelijken met de laatste waarde die 7 of 30 dagen geleden bewaard is, Dit jaar met de laatste waarde van het vorige jaar.</li>
       <li>Resultaat = laatste koers ÷ instapkoers − 1, in de munt van de positie. Ontvangen dividenden zijn in de Google Sheet al van de instapkoers afgetrokken.</li>
       <li>S&amp;P 500 in euro = wat hetzelfde startkapitaal waard zou zijn in de S&amp;P 500, gekocht op dezelfde slotkoersen en omgerekend aan dezelfde wisselkoers als de portefeuille. Het is de koersindex: dividenden tellen aan beide kanten niet mee.</li>
@@ -642,7 +642,7 @@ dash.calc('summary', {
 };
 
 (() => {
-  const VERSIE = 'ab37aa0a9287';
+  const VERSIE = '581dbc525f55';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
