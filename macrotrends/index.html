@@ -130,9 +130,7 @@ a { color: inherit; }
 .nw-acct { grid-template-columns: minmax(0, 1fr) 4.2rem 4.2rem 4rem; }
 .nw-allocsub { padding-left: 1.1em; }
 .nw-unit { white-space: nowrap; }
-.nw-table .nw-daysub, .nw-table .nw-unitline { display: none; }
-.nw-table .nw-tick.nw-pos { color: var(--color-ok); }
-.nw-table .nw-tick.nw-neg { color: var(--color-bad); }
+.nw-table .nw-unitline { display: none; }
 .nw-logo { width: 44px; height: 44px; border-radius: 10px; display: block; }
 @media (max-width: 620px) {
   .nw-table { font-size: var(--cds-font-size-caption); }
@@ -143,21 +141,19 @@ a { color: inherit; }
   .nw-table td.nw-name { min-width: 6.5em; }
   .nw-table .nw-unit { display: none; }
   .nw-table .nw-unitline { display: block; }
-  .nw-table .nw-trend, .nw-table .nw-day, .nw-count { display: none; }
-  .nw-table .nw-daysub { display: block; }
-  .nw-acct { grid-template-columns: minmax(0, 1fr) 3.9rem 3.8rem 3.7rem; gap: 0 8px; }
+  .nw .nw-trend, .nw .nw-wide { display: none; }
+  .nw-acct { grid-template-columns: minmax(0, 1fr) 4.4rem 4.4rem; }
 }
 @container (max-width: 345px) {
   .nw-table th, .nw-table td { padding-left: 2px; padding-right: 2px; }
 }
-@container (max-width: 334px) {
+@container (max-width: 330px) {
   .nw .nw-table, .nw .nw-table th, .nw .nw-table .nw-tick, .nw .nw-table .nw-sub2 { font-size: 11px; }
   .nw-table td.nw-name { min-width: 5.5em; }
 }
 
 .nw .nw-big { font-size: 36px; letter-spacing: -.01em; }
 @media (max-width: 620px) { .nw .nw-big { font-size: 30px; } .nw-card { padding: 14px 12px; } }
-@media (max-width: 345px) { .nw-acct { grid-template-columns: minmax(0, 1fr) 3.7rem 3.6rem 3.5rem; gap: 0 6px; } }
 </style>
 </head>
 <body>
@@ -247,10 +243,10 @@ a { color: inherit; }
         <thead><tr>
           <th data-field="name">Positie</th>
           <th data-field="value" class="nw-val">Waarde</th>
-          <th data-field="price">Koers<span class="nw-sub2">instap</span></th>
-          <th data-field="result">Resultaat<span class="nw-sub2 nw-daysub">1 dag</span></th>
-          <th data-field="change1d" class="nw-day">1 dag</th>
-          <th data-field="weight">Gewicht<span class="nw-sub2">bij aankoop</span></th>
+          <th data-field="price">Koers<span class="nw-sub2 nw-wide">instap</span></th>
+          <th data-field="result">Resultaat</th>
+          <th data-field="change1d" class="nw-wide">1 dag</th>
+          <th data-field="weight">Gewicht<span class="nw-sub2 nw-wide">bij aankoop</span></th>
         </tr></thead>
         <tbody data-draw="holdingsRows"></tbody>
       </table>
@@ -264,7 +260,7 @@ a { color: inherit; }
     </section>
     <section class="nw-card" id="accounts">
       <div class="nw-sec-head"><h2 class="nw-h2">Blokken</h2></div>
-      <div class="nw-acct nw-acct-head" aria-hidden="true"><span>Blok</span><span>Waarde</span><span>Resultaat</span><span>Vandaag</span></div>
+      <div class="nw-acct nw-acct-head" aria-hidden="true"><span>Blok</span><span>Waarde</span><span>Resultaat</span><span class="nw-wide">Vandaag</span></div>
       <div class="nw-accts" data-draw="accts" data-source="accountTotals"></div>
     </section>
   </div>
@@ -521,6 +517,9 @@ dash.calc('summary', {
 
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 
+  // on a phone the storage note in a name is left out
+  const named = (el, name) => { const m = /^(.*?)(\s*\(opslag [^)]*\))(.*)$/i.exec(name); if (m) el.append(m[1], mk('span', 'nw-wide', m[2]), m[3]); else el.append(name); return el; };
+
   const openCats = new Set();
   dash.draw('alloc', (el) => {
     const a = dash.data('allocation');
@@ -536,14 +535,16 @@ dash.calc('summary', {
       const members = hold.filter((h) => h.category === r.category).sort((p, q) => q.value - p.value || p.order - q.order);
       members.forEach((h) => {
         const pr = mk('div', 'nw-alloc-pos');
-        const nm = mk('span', null, h.name + (h.ticker ? ' (' + h.ticker + ')' : ''));
-        nm.append(mk('span', 'nw-acct-sub', N.weight(h.bought) + ' bij aankoop' + (h.advice ? ' · ' + h.advice : '')));
+        const nm = named(mk('span'), h.name), ns = mk('span', 'nw-acct-sub');
+        ns.append(mk('span', 'nw-wide', N.weight(h.bought) + ' bij aankoop' + (h.advice ? ' · ' : '')), h.advice);
+        nm.append(h.ticker ? ' (' + h.ticker + ')' : '', ns);
         pr.append(nm, mk('span', 'nw-amt', N.eur(h.value)), mk('span', 'nw-alloc-pct', N.pct(h.weight))); list.append(pr);
       });
       if (!members.length) list.append(mk('p', 'nw-empty', 'Niet belegd.'));
       const row = mk('div', 'nw-alloc-row');
-      const nm = mk('span', null, r.category), sub = mk('span', 'nw-acct-sub nw-block nw-allocsub', N.weight(r.bought) + ' bij aankoop');
-      if (r.result != null) { const res = mk('span', 'nw-amt', N.spct(r.result)); N.tone(res, r.result); mark(res, 'result', r.category); sub.append(' · ', res); }
+      const nm = mk('span', null, r.category), sub = mk('span', 'nw-acct-sub nw-block nw-allocsub');
+      sub.append(mk('span', 'nw-wide', N.weight(r.bought) + ' bij aankoop' + (r.result != null ? ' · ' : '')));
+      if (r.result != null) { const res = mk('span', 'nw-amt', N.spct(r.result)); N.tone(res, r.result); mark(res, 'result', r.category); sub.append(res); }
       nm.append(sub);
       const v = mk('span', 'nw-amt', N.eur(r.value)); mark(v, 'value', r.category);
       const p = mk('span', 'nw-alloc-pct', N.pct(r.share)); mark(p, 'share', r.category);
@@ -562,7 +563,7 @@ dash.calc('summary', {
     a.data.forEach((r) => {
       const w = 'id=' + encodeURIComponent(r.id);
       const row = mk('div', 'nw-acct'), l = mk('div');
-      const sub = mk('div', 'nw-acct-sub');
+      const sub = mk('div', 'nw-acct-sub nw-wide');
       if (r.positions) sub.append(mk('span', 'nw-count', `${r.positions} ${r.positions > 1 ? 'posities' : 'positie'} · `));
       sub.append(N.weight(r.bought) + ' bij aankoop'); l.append(mk('div', 'nw-acct-name', r.name), sub);
       const v = mk('div', 'nw-acct-num'), ve = mk('span', 'nw-amt', N.eur(r.value)), vw = mk('span', 'nw-acct-sub nw-block', N.pct(r.weight));
@@ -572,7 +573,7 @@ dash.calc('summary', {
         if (value == null) { c.append(mk('span', 'nw-acct-none', '–')); return c; }
         const s = mk('span', 'nw-amt', N.spct(value, d)); N.tone(s, value); mark(s, field, w); c.append(s); return c;
       };
-      const day = cell(r.day1, 'day1', 2);
+      const day = cell(r.day1, 'day1', 2); day.classList.add('nw-wide');
       if (r.day1Eur != null) { const de = mk('span', 'nw-acct-sub nw-block nw-amt', N.seur(r.day1Eur)); mark(de, 'day1Eur', w); day.append(de); }
       row.append(l, v, cell(r.result, 'result', 1), day); el.append(row);
     });
@@ -595,7 +596,7 @@ dash.calc('summary', {
       [...rows].sort((a, b) => b.value - a.value || a.order - b.order).forEach((r) => {
         const tr = tb.insertRow(); tr.dataset.key = encodeURIComponent(r.id);
         if (/^kopen/i.test(r.advice)) tr.className = 'nw-buy';
-        const c0 = tr.insertCell(); c0.className = 'nw-name'; c0.textContent = r.name;
+        const c0 = tr.insertCell(); c0.className = 'nw-name'; named(c0, r.name);
         const sub = mk('span', 'nw-tick', r.ticker);
         if (r.category) sub.append(mk('span', 'nw-trend', ' · ' + r.category));
         if (r.advice) sub.append(' · ' + r.advice);
@@ -603,11 +604,10 @@ dash.calc('summary', {
         const cv = tr.insertCell(); cv.className = 'nw-val nw-amt'; cv.textContent = N.eur(r.value);
         const c1 = tr.insertCell(); c1.textContent = N.quote(r.price, r.currency);
         if (r.price != null && r.per) c1.append(mk('span', 'nw-unit', '/oz'), mk('span', 'nw-tick nw-unitline', 'per oz'));
-        c1.append(mk('span', 'nw-tick', N.price(r.entry)));
+        c1.append(mk('span', 'nw-tick nw-wide', N.price(r.entry)));
         const c2 = tr.insertCell(); c2.append(mk('span', 'nw-amt', N.spct(r.result))); N.tone(c2, r.result);
-        const ds = mk('span', 'nw-tick nw-daysub nw-amt', N.spct(r.change1d, 2)); N.tone(ds, r.change1d); c2.append(ds);
-        const c3 = tr.insertCell(); c3.className = 'nw-day'; c3.append(mk('span', 'nw-amt', N.spct(r.change1d, 2))); N.tone(c3, r.change1d);
-        const c4 = tr.insertCell(); c4.textContent = N.pct(r.weight); c4.append(mk('span', 'nw-tick', N.weight(r.bought)));
+        const c3 = tr.insertCell(); c3.className = 'nw-wide'; c3.append(mk('span', 'nw-amt', N.spct(r.change1d, 2))); N.tone(c3, r.change1d);
+        const c4 = tr.insertCell(); c4.textContent = N.pct(r.weight); c4.append(mk('span', 'nw-tick nw-wide', N.weight(r.bought)));
       });
     });
   });
@@ -616,7 +616,7 @@ dash.calc('summary', {
 };
 
 (() => {
-  const VERSIE = '9e263d842404';
+  const VERSIE = '382082b0f4eb';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
