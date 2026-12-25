@@ -131,7 +131,17 @@ a { color: inherit; }
 .nw-allocsub { padding-left: 1.1em; }
 .nw-unit { white-space: nowrap; }
 .nw-open, .nw-more { display: none; }
+.nw-namebar { display: flex; align-items: center; gap: var(--cds-gap-sm); }
+.nw-namebar > div { flex: 1 1 auto; min-width: 0; }
+.nw a.nw-prof { flex: none; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius, 8px); background: var(--color-panel); color: var(--color-fg); font-size: var(--cds-font-size-caption); font-weight: 400; line-height: 1; text-decoration: none; white-space: nowrap; }
+.nw a.nw-prof:hover { border-color: var(--color-fg-muted); }
+.nw a.nw-prof:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
 .nw-logo { width: 44px; height: 44px; border-radius: 10px; display: block; }
+@media (min-width: 621px) and (max-width: 760px) {
+  .nw-table th, .nw-table td { padding-left: 5px; padding-right: 5px; }
+  .nw-namebar { gap: 8px; }
+  .nw a.nw-prof { padding: 0 8px; }
+}
 @media (max-width: 620px) {
   .nw-table { font-size: var(--cds-font-size-caption); }
   .nw-table th, .nw-table td { padding-left: 3px; padding-right: 3px; }
@@ -151,6 +161,9 @@ a { color: inherit; }
   .nw-more span { display: inline-block; color: var(--color-fg-muted); }
   .nw-more span:first-child { margin-right: 14px; }
   .nw-more b { font-weight: 400; color: var(--color-fg); margin-left: 3px; }
+  .nw-namebar { display: block; }
+  .nw .nw-namebar > a.nw-prof { display: none; }
+  .nw .nw-more a.nw-prof { display: flex; width: fit-content; min-height: 36px; margin-top: 8px; padding: 0 16px; }
   .nw-acct { grid-template-columns: minmax(0, 1fr) 4.4rem 4.4rem; }
 }
 @container (max-width: 345px) {
@@ -350,7 +363,7 @@ dash.calc('holdings', {
       const units = held && held[a.id] ? num(held[a.id].units) : null;
       return {
         id: a.id, name: a.name, ticker: a.ticker || '', account: a.account, accountName: (acc[a.account] || {}).name || a.account,
-        category: a.category || 'Overige', advice: a.advice || '', currency: a.currency || '', per: pr.per || '',
+        category: a.category || 'Overige', advice: a.advice || '', profile: a.profile || '', currency: a.currency || '', per: pr.per || '',
         entry, price, bought, result, stake, contribution: result == null ? null : stake * result,
         part: stake * (1 + (result || 0)), units,
         value: units != null && price != null && eur > 0 ? units * price * eur * (cents[a.currency] ? 0.01 : 1) : null,
@@ -535,13 +548,21 @@ dash.calc('summary', {
   // on a phone the storage note in a name is left out
   const named = (el, name) => { const m = /^(.*?)(\s*\(opslag [^)]*\))(.*)$/i.exec(name); if (m) el.append(m[1], mk('span', 'nw-wide', m[2]), m[3]); else el.append(name); return el; };
 
-  // on a phone a position unfolds, like a macrotrend, to its entry price and purchase weight
+  // the button to a position's profile page on macrotrends.be
+  const profile = (r) => {
+    if (!/^https:\/\/www\.macrotrends\.be\/[a-z0-9-]+\/$/.test(r.profile)) return '';
+    const a = mk('a', 'nw-prof', 'Profiel'); a.href = r.profile; a.target = '_top';
+    a.setAttribute('aria-label', 'Profiel van ' + r.name); return a;
+  };
+
+  // on a phone a position unfolds, like a macrotrend, to its entry price, purchase weight and profile
   const openRows = new Set();
-  const unfolds = (tr, r) => {
+  const unfolds = (tr, r, text) => {
     const more = tr.parentNode.insertRow(), btn = mk('button', 'nw-open'), cell = more.insertCell(); cell.colSpan = 6;
     more.className = 'nw-more' + (tr.classList.contains('nw-buy') ? ' nw-buy' : '');
     [['Instapprijs', N.quote(r.entry, r.currency)], ['Gewicht bij aankoop', N.weight(r.bought)]].forEach(([label, value]) => { const s = mk('span', null, label + ' '); s.append(mk('b', null, value)); cell.append(s, ' '); });
-    btn.type = 'button'; btn.setAttribute('aria-label', 'Instapprijs en gewicht bij aankoop van ' + r.name); tr.cells[0].prepend(btn);
+    cell.append(profile(r));
+    btn.type = 'button'; btn.setAttribute('aria-label', 'Instapprijs, gewicht bij aankoop en profiel van ' + r.name); text.prepend(btn);
     const set = (on) => { more.hidden = !on; btn.setAttribute('aria-expanded', String(on)); tr.classList.toggle('nw-isopen', on); if (on) openRows.add(r.id); else openRows.delete(r.id); };
     set(openRows.has(r.id));
     tr.addEventListener('click', () => { if (btn.getClientRects().length) set(more.hidden); });
@@ -623,11 +644,11 @@ dash.calc('summary', {
       [...rows].sort((a, b) => b.value - a.value || a.order - b.order).forEach((r) => {
         const tr = tb.insertRow(); tr.dataset.key = encodeURIComponent(r.id);
         if (/^kopen/i.test(r.advice)) tr.className = 'nw-buy';
-        const c0 = tr.insertCell(); c0.className = 'nw-name'; named(c0, r.name);
+        const c0 = tr.insertCell(), pos = mk('div', 'nw-namebar'), text = named(mk('div'), r.name); c0.className = 'nw-name'; c0.append(pos); pos.append(text, profile(r));
         const sub = mk('span', 'nw-tick', r.ticker);
         if (r.category) sub.append(mk('span', 'nw-trend', ' · ' + r.category));
         if (r.advice) sub.append(' · ' + r.advice);
-        c0.append(sub);
+        text.append(sub);
         const cv = tr.insertCell(); cv.className = 'nw-val nw-amt'; cv.textContent = N.eur(r.value);
         const c1 = tr.insertCell(); c1.textContent = N.quote(r.price, r.currency);
         if (r.price != null && r.per) c1.append(mk('span', 'nw-unit nw-wide', '/oz'));
@@ -635,7 +656,7 @@ dash.calc('summary', {
         const c2 = tr.insertCell(); c2.append(mk('span', 'nw-amt', N.spct(r.result))); N.tone(c2, r.result);
         const c3 = tr.insertCell(); c3.className = 'nw-wide'; c3.append(mk('span', 'nw-amt', N.spct(r.change1d, 2))); N.tone(c3, r.change1d);
         const c4 = tr.insertCell(); c4.textContent = N.pct(r.weight); c4.append(mk('span', 'nw-tick nw-wide', N.weight(r.bought)));
-        unfolds(tr, r);
+        unfolds(tr, r, text);
       });
     });
   });
@@ -644,7 +665,7 @@ dash.calc('summary', {
 };
 
 (() => {
-  const VERSIE = '790fa83b6812';
+  const VERSIE = 'a3292b108e82';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
