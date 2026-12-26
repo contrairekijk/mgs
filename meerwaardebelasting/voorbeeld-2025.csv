@@ -1,0 +1,52 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Voorbeeldbroker
+Statement,Data,Title,Activity Statement
+Statement,Data,Period,"January 1, 2025 - December 31, 2025"
+Statement,Data,WhenGenerated,"2026-01-05, 05:20:11 EST"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Voorbeeld
+Account Information,Data,Account,U0000000
+Account Information,Data,Account Type,Individual
+Account Information,Data,Customer Type,Individual
+Account Information,Data,Account Capabilities,Cash
+Account Information,Data,Base Currency,EUR
+Mark-to-Market Performance Summary,Header,Asset Category,Symbol,Prior Quantity,Current Quantity,Prior Price,Current Price,Mark-to-Market P/L Position,Mark-to-Market P/L Transaction,Mark-to-Market P/L Commissions,Mark-to-Market P/L Other,Mark-to-Market P/L Total,Code
+Mark-to-Market Performance Summary,Data,Stocks,ALP,0,120,--,96,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,HVB,0,600,--,18.4,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,KBM,0,5000,--,4.1,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,NZE,0,400,--,31.2,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,WRE,0,90,--,108.6,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Header,Asset Category,Symbol,Cost Adj.,Realized S/T Profit,Realized S/T Loss,Realized L/T Profit,Realized L/T Loss,Realized Total,Unrealized S/T Profit,Unrealized S/T Loss,Unrealized L/T Profit,Unrealized L/T Loss,Unrealized Total,Total,Code
+Realized & Unrealized Performance Summary,Data,Stocks,ALP,0,0,0,0,0,0,0,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Data,Stocks,HVB,0,0,0,0,0,0,0,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Data,Stocks,KBM,0,0,0,0,0,0,0,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Data,Stocks,NZE,0,0,0,0,0,0,0,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Data,Stocks,WRE,0,0,0,0,0,0,0,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Data,Total (All Assets),,0,0,0,0,0,0,0,0,0,0,0,0,
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
+Open Positions,Data,Summary,Stocks,CAD,KBM,5000,1,5.60672,28033.6,4.1,20500,-7533.6,
+Open Positions,Data,Summary,Stocks,CHF,ALP,120,1,104.625416667,12555.05,96,11520,-1035.05,
+Open Positions,Data,Summary,Stocks,EUR,HVB,600,1,17.220633333,10332.38,18.4,11040,707.62,
+Open Positions,Data,Summary,Stocks,EUR,NZE,400,1,24.128925,9651.57,31.2,12480,2828.43,
+Open Positions,Data,Summary,Stocks,EUR,WRE,90,1,101.421555556,9127.94,108.6,9774,646.06,
+Forex Balances,Header,Asset Category,Currency,Description,Quantity,Cost Price,Cost Basis in EUR,Close Price,Value in EUR,Unrealized P/L in EUR,Code
+Forex Balances,Data,Forex,EUR,CAD,0,0,0,0.62158,0,0,
+Forex Balances,Data,Forex,EUR,CHF,0,0,0,1.07365,0,0,
+Forex Balances,Data,Forex,EUR,USD,0,0,0,0.85106,0,0,
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Stocks,CAD,KBM,"2025-03-12, 10:02:45",5000,5.6,5.6,-28000,-33.6,28033.6,0,0,O
+Trades,SubTotal,,Stocks,CAD,KBM,,5000,,,-28000,-33.6,28033.6,0,0,
+Trades,Data,Order,Stocks,CHF,ALP,"2025-05-06, 09:14:03",120,104.5,104.5,-12540,-15.05,12555.05,0,0,O
+Trades,SubTotal,,Stocks,CHF,ALP,,120,,,-12540,-15.05,12555.05,0,0,
+Trades,Data,Order,Stocks,EUR,HVB,"2025-06-24, 11:20:31",600,17.2,17.2,-10320,-12.38,10332.38,0,0,O
+Trades,SubTotal,,Stocks,EUR,HVB,,600,,,-10320,-12.38,10332.38,0,0,
+Trades,Data,Order,Stocks,EUR,NZE,"2025-02-18, 09:31:12",400,24.1,24.1,-9640,-11.57,9651.57,0,0,O
+Trades,SubTotal,,Stocks,EUR,NZE,,400,,,-9640,-11.57,9651.57,0,0,
+Trades,Data,Order,Stocks,EUR,WRE,"2025-09-09, 09:05:58",90,101.3,101.3,-9117,-10.94,9127.94,0,0,O
+Trades,SubTotal,,Stocks,EUR,WRE,,90,,,-9117,-10.94,9127.94,0,0,
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Underlying,Listing Exch,Multiplier,Type,Code
+Financial Instrument Information,Data,Stocks,NZE,NOORDZEE ENERGIE NV,0,XX0000000001,NZE,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,KBM,KOPERBERG MINING CORP,0,XX0000000002,KBM,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,ALP,ALPENRIJN PHARMA AG,0,XX0000000003,ALP,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,HVB,HAVENBEDRIJF NV,0,XX0000000004,HVB,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,WRE,WERELD AANDELEN UCITS ETF,0,XX0000000006,WRE,XVB,1,ETF,

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="nl-BE" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Meerwaardebelasting 2026 berekenen</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+// Enkel tonen binnen macrotrends.be. Wie dit adres rechtstreeks opent, krijgt een verwijzing.
+if (self === top || (document.referrer && !/^https:\/\/(www\.)?macrotrends\.(be|ghost\.io)(\/|$)/.test(document.referrer))) location.replace('elders.html');
+</script>
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Source Sans 3";src:url(source-sans-3.woff2) format("woff2");font-weight:200 900;font-display:swap}
+body{overflow-y:hidden}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#070a26);--ink:light-dark(#0c1030,#eef0ff);--zacht:light-dark(#50577a,#aab1da);--lijn:light-dark(#d3d7ec,#2b3369);
+--vlak:light-dark(#eef0fb,#10164a);--blauw:light-dark(#0717a3,#aab6ff);--opblauw:light-dark(#ffffff,#070a26);--fout:light-dark(#b3231a,#ff9d92);
+--goud:#a2920a;--veld:#0717a3;--opveld:#ffffff;--zachtveld:#ccd3ff;--lijnveld:#3b4bc6;
+--titel:Archivo,"Arial Black",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.5 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:lining-nums tabular-nums;overflow-x:clip}
+.band{padding-block:clamp(26px,3.6vw,52px);padding-inline:max(5vw,16px)}.in{max-width:1180px;margin-inline:auto}
+h1,h2{font-family:var(--titel);font-weight:800;font-stretch:110%;letter-spacing:-.015em;line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(31px,4.6vw,50px)}h2{font-size:clamp(23px,2.7vw,29px);color:var(--blauw)}
+p{margin:0;max-width:68ch}.zacht{color:var(--zacht)}a{color:var(--blauw)}.klein{font-size:14.5px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.knop{min-height:44px;padding:8px 18px;border:1px solid var(--blauw);border-radius:4px;background:var(--blauw);color:var(--opblauw);font-weight:600}.knop.licht{background:none;color:var(--blauw)}
+.tekstknop{min-height:44px;padding:0;border:0;background:none;color:var(--blauw);text-decoration:underline;text-underline-offset:3px}
+input[type=text],select,textarea{min-height:44px;padding:8px 10px;border:1px solid var(--lijn);border-radius:4px;background:var(--bg);width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--goud);outline-offset:2px}
+.scroll{overflow-x:auto;position:relative}table{border-collapse:collapse;width:100%}th,td{padding:9px 14px 9px 0;text-align:left;vertical-align:top;border-top:1px solid var(--lijn);font-weight:400}
+thead th{border-top:0;font-weight:600;color:var(--zacht);font-size:14.5px;vertical-align:bottom}.r{text-align:right;white-space:nowrap}td:last-child,th:last-child{padding-right:0}
+.neg{color:var(--fout)}[hidden]{display:none!important}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blauw);font-weight:600}summary::before{content:"";width:8px;height:8px;margin-right:10px;border:solid;border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}details[open]>summary::before{transform:rotate(45deg)}
+@media(max-width:600px){table{font-size:15px}.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg);width:34vw}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--lijn)}.stack td{display:flow-root;border:0;padding:4px 0;padding-inline-start:9.5em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:9em;margin-inline-start:-9.5em;color:var(--zacht)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.kop{background:var(--veld);color:var(--opveld);border-bottom:6px solid var(--goud);padding-block:clamp(24px,3vw,40px)}.kop .in{display:grid;grid-template-columns:minmax(0,1fr);gap:18px clamp(22px,3.4vw,46px);align-items:center}.kop img{display:block;width:clamp(96px,11vw,138px);height:auto}.kop p{margin-top:10px;font-size:18px}@media(max-width:600px){.kop .in{grid-template-columns:minmax(0,1fr)}.kop img{width:84px}h1{font-size:clamp(23px,7.3vw,31px)}}
+.drop{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:18px 20px;border:1.5px dashed var(--blauw);border-radius:6px;background:var(--vlak);cursor:pointer}.drop.over{background:var(--lijn)}
+.drop:focus-within{outline:3px solid var(--goud);outline-offset:2px}.drop b{font-weight:600}
+.bron{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 clamp(28px,4vw,56px);align-items:center}@media(max-width:900px){.bron{grid-template-columns:minmax(0,1fr)}}
+.lijst{list-style:none;margin:6px 0 0;padding:0}.lijst li{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;border-top:1px solid var(--lijn);min-height:46px}.lijst li:first-child{border:0}.lijst .wat{font-weight:600;min-width:4.2em}.lijst span:nth-child(2){flex:1 1 15em}
+.hoe ol{margin:0 0 8px;padding-left:1.3em;max-width:74ch}.hoe li{margin-block:4px}
+.rij{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}
+textarea{min-height:120px;font-size:15px;margin-block:6px 10px}
+</style>
+<header class="band kop"><div class="in">
+  <div><h1>Meerwaardebelasting 2026</h1>
+  <p>Laad je statements van Lynx of IBKR en zie wat je moet betalen. Alles gebeurt in je browser: je bestanden worden niet verzonden of bewaard.</p></div>
+</div></header>
+<section class="band" style="padding-top:clamp(22px,2.6vw,36px)" aria-label="Je gegevens"><div class="in">
+  <div>
+    <div class="bron"><label class="drop" id="drop"><input class="vh" type="file" id="bestand" multiple accept=".csv,text/csv"><span class="knop" aria-hidden="true">Kies bestanden</span><span>of sleep ze hierheen. <b>Nodig: heel 2025 en 2026 vanaf 1 januari, als CSV.</b></span></label>
+    <ul class="lijst" id="bestanden"></ul></div>
+    <details class="hoe"><summary>Zo download je de bestanden</summary>
+      <ol>
+        <li>Log in op Account Management (Lynx) of Client Portal (IBKR).</li>
+        <li>Ga naar Performance &amp; Reports, dan Statements, en open Activity Statement.</li>
+        <li>Kies bij Period voor Annual en neem 2025. Taal English, dan Download CSV.</li>
+        <li>Herhaal voor 2026 met Custom Date Range vanaf 1 januari. Is het jaar voorbij, dan volstaat Annual.</li>
+        <li>Kocht je vóór 2025? Laad ook die jaren. De tool berekent dan zelf je gemiddelde aankoopprijs.</li>
+      </ol>
+      <p class="klein zacht">Open de bestanden niet vooraf in Excel: opnieuw bewaren verandert de getallen.</p>
+    </details>
+  </div>
+</div></section>
+
+<style>
+.vragen{background:var(--vlak)}.vragen ul{list-style:none;margin:14px 0 0;padding:0}.vragen li{display:grid;grid-template-columns:minmax(0,1fr) 11em;gap:6px 20px;align-items:center;padding-block:12px;border-top:1px solid var(--lijn)}@media(max-width:600px){.vragen li{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band vragen" id="vragen" hidden aria-label="Nog in te vullen"><div class="in"><h2>Nog in te vullen</h2><ul id="vraaglijst"></ul></div></section>
+
+<style>
+.nacht{background:var(--veld);color:var(--opveld)}.uitslag{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:34px clamp(28px,5vw,72px);align-items:start}@media(max-width:820px){.uitslag{grid-template-columns:minmax(0,1fr)}}
+.nacht .zacht,.nacht thead th{color:var(--zachtveld)}.nacht th,.nacht td{border-color:var(--lijnveld);padding-block:8px}.nacht .tekstknop,.nacht a{color:#fff}.nacht :focus-visible{outline-color:#fff}
+.melding{margin:0 0 20px;padding:0;list-style:none}.melding li{padding:9px 0;border-top:1px solid var(--lijnveld);max-width:64ch}.melding li:last-child{border-bottom:1px solid var(--lijnveld)}.melding .f{font-weight:600;padding-left:14px;border-left:5px solid var(--goud)}
+.groot{font:800 clamp(42px,6.8vw,74px)/1.05 var(--titel);font-stretch:104%;letter-spacing:-.03em;margin:4px 0 6px;white-space:nowrap}.tweede{margin-top:22px}.tweede .groot{font-size:clamp(28px,4vw,40px);letter-spacing:-.02em}
+.balk{margin-top:26px}.baan{display:flex;gap:3px;height:22px;background:var(--lijnveld)}.baan i{display:block;height:100%}.baan .v{background:#b9c2ff}.baan .b{background:var(--goud)}
+.balk div+div.on{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;color:var(--zachtveld);margin-top:5px}.balk .t{font-size:14.5px;margin-bottom:5px}
+.staat input,.staat select{color-scheme:light;background:#fff;border-color:#fff;color:#0c1030}.staat input{text-align:right}.staat select{width:auto;min-height:40px;margin-left:8px;padding-block:4px}.staat .tot th,.staat .tot td{border-top:4px solid var(--goud);font-weight:700;font-size:19px}.staat .som th,.staat .som td{font-weight:600}
+@media(max-width:600px){.staat th:first-child{white-space:normal}.staat select{width:100%;margin:6px 0 0}.staat th,.staat td{padding-right:10px}}
+</style>
+<section class="band nacht" id="resultaat" aria-label="Resultaat"><div class="in uitslag">
+  <div>
+    <ul class="melding" id="melding"></ul>
+    <div aria-live="polite">
+      <p id="kop1">Te betalen</p>
+      <p class="groot" id="g1">€ 0,00</p>
+      <p class="zacht" id="u1">Effecten van vóór 2026 starten op hun waarde van 31/12/2025.</p>
+      <div class="tweede"><p id="kop2">Met je historische aankoopprijs</p><p class="groot" id="g2">€ 0,00</p><p class="zacht" id="u2"></p></div>
+    </div>
+    <div id="balken"></div>
+  </div>
+  <table class="staat">
+    <thead><tr><th></th><th class="r">Standaard</th><th class="r">Historisch</th></tr></thead>
+    <tbody>
+      <tr><th>Meerwaarden</th><td class="r" id="s-plus"></td><td class="r" id="m-plus"></td></tr>
+      <tr><th>Minderwaarden</th><td class="r" id="s-min"></td><td class="r" id="m-min"></td></tr>
+      <tr><th><label for="elders">Bij een andere broker, netto resultaat 2026</label></th><td colspan="2"><input type="text" id="elders" inputmode="decimal" autocomplete="off" value="0"></td></tr>
+      <tr class="som"><th>Netto resultaat</th><td class="r" id="s-netto"></td><td class="r" id="m-netto"></td></tr>
+      <tr><th><label for="personen">Vrijstelling</label><select id="personen"><option value="1">1 persoon</option><option value="2">2 partners, elk de helft</option></select></th><td class="r" id="s-vrij"></td><td class="r" id="m-vrij"></td></tr>
+      <tr class="som"><th>Belastbaar</th><td class="r" id="s-basis"></td><td class="r" id="m-basis"></td></tr>
+      <tr><th>Belasting aan 10%</th><td class="r" id="s-tax"></td><td class="r" id="m-tax"></td></tr>
+      <tr><th><label for="ingehouden">Al ingehouden door je bank</label></th><td colspan="2"><input type="text" id="ingehouden" inputmode="decimal" autocomplete="off" value="0"></td></tr>
+      <tr class="tot"><th id="t-saldo">Te betalen</th><td class="r" id="s-saldo"></td><td class="r" id="m-saldo"></td></tr>
+      <tr><th>Extra vrijstelling in 2027<span id="pp"></span></th><td class="r" id="s-over"></td><td class="r" id="m-over"></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<style>
+.twee{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px clamp(28px,5vw,72px)}@media(max-width:900px){.twee{grid-template-columns:minmax(0,1fr)}}
+section h2+p{margin-top:8px}section h2+p+*{margin-top:16px}.punten{list-style:none;margin:16px 0 0;padding:0}.punten li{padding:11px 0;border-top:1px solid var(--lijn);max-width:72ch}.punten small{display:block;font-size:14.5px;color:var(--zacht);overflow-wrap:anywhere}
+.toets li{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:0 12px}.toets b{font-weight:700;color:var(--blauw)}.toets .nok b{color:var(--fout)}
+.toets{columns:2 330px;column-gap:clamp(28px,5vw,72px)}.toets li{break-inside:avoid}.lijntop{border-top:1px solid var(--lijn)}.smal{max-width:9.5em}
+.regels{columns:2 330px;column-gap:clamp(28px,5vw,72px);margin:18px 0 0;padding:0;list-style:none}.regels li{break-inside:avoid;padding:10px 0;border-top:1px solid var(--lijn)}.regels span{color:var(--zacht);font-size:14.5px;white-space:nowrap}
+.doel .tekstknop{min-height:32px;font-weight:600}.doel small{display:block;font-size:14px;color:var(--zacht)}.doel small .tekstknop{min-height:28px}
+.simuit{display:flex;flex-wrap:wrap;gap:6px 34px;margin-top:16px;padding:16px 20px;background:var(--vlak);border-radius:6px}.simuit b{display:block;font:700 25px/1.2 var(--titel)}
+</style>
+<section class="band" id="s-effect" aria-label="Per effect"><div class="in twee">
+  <div><h2>Per effect</h2><p class="zacht">Het verschil met je broker komt door de waarde op 31/12/2025, kosten die fiscaal niet aftrekbaar zijn en de wisselkoers per dag.</p>
+    <div class="scroll"><table><thead><tr><th>Effect</th><th class="r">Broker</th><th class="r">Fiscaal</th><th class="r">Historisch</th></tr></thead><tbody id="effecten"></tbody></table></div></div>
+  <div><h2>Na te kijken</h2><p class="zacht">Punten voor je fiscalist, vóór je aangifte.</p><ul class="punten" id="punten"></ul></div>
+</div></section>
+
+<section class="band lijntop" id="s-keuze" aria-label="Historische aankoopprijs"><div class="in">
+  <h2>Historische aankoopprijs</h2>
+  <p>Bij effecten van vóór 2026 telt enkel de winst boven de waarde op 31/12/2025. Kocht je duurder dan die waarde, dan mag je van je echte aankoopprijs vertrekken. Voorbeeld: gekocht aan 15, op 31/12/2025 nog 12 waard, verkocht aan 16. Je meerwaarde is dan 1 in plaats van 4.</p>
+  <p class="zacht" style="margin-top:8px">Dat kan voor verkopen tot en met 2030. Je vraagt het zelf aan en je bewijst de prijs.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Effect</th><th class="r">Waarde 31/12/2025 in EUR</th><th>Je aankoopprijs in EUR</th><th>Hoe berekend</th><th class="r">Verschil in meerwaarde</th></tr></thead><tbody id="keuze"></tbody></table></div>
+  <p class="zacht" id="keuze-rest"></p>
+</div></section>
+
+<section class="band lijntop" id="s-sim" aria-label="Wat als je nog verkoopt"><div class="in">
+  <h2>Wat als je dit jaar nog verkoopt?</h2>
+  <p id="simkop"></p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Effect</th><th class="r">In portefeuille</th><th class="r">Latent resultaat</th><th>Koers</th><th>Nodig voor nul belasting</th><th>Verkopen, aantal</th></tr></thead><tbody id="sim"></tbody></table></div>
+  <div class="simuit" id="simuit" aria-live="polite"></div>
+  <p class="klein zacht" id="simnoot" style="margin-top:12px"></p>
+</div></section>
+
+<section class="band lijntop" aria-label="Controles en detail"><div class="in">
+  <h2>Controles</h2>
+  <ul class="punten toets" id="checks"></ul>
+  <details id="d-detail" style="margin-top:14px"><summary>Detail per verkoop en per lot, met kopie voor Excel</summary>
+    <div class="rij" style="margin:4px 0 14px;align-items:center"><button class="knop licht" id="kopieer">Kopieer alles voor Excel</button><span id="kopie-uit" class="klein" role="status"></span></div>
+    <textarea id="kopie-tekst" hidden readonly aria-label="Detail als tekst"></textarea>
+    <div class="scroll"><table><thead><tr><th>Effect</th><th>Verkoop</th><th class="r">Aantal</th><th class="r">Prijs</th><th class="r">1 EUR =</th><th>Herkomst</th><th class="r">Prijs</th><th class="r">1 EUR =</th><th class="r">Resultaat</th><th class="r">Historisch</th></tr></thead><tbody id="detail"></tbody></table></div>
+  </details>
+  <div class="rij" style="align-items:center;margin-top:8px"><label for="fxfoto">Wisselkoers voor de waarde op 31/12/2025</label><select id="fxfoto" style="width:auto"><option value="broker">Slotkoers van je broker</option><option value="ecb">ECB-koers</option></select></div>
+</div></section>
+
+<section class="band lijntop" aria-label="Rekenregels"><div class="in">
+  <h2>Zo rekent deze tool</h2>
+  <ul class="regels">
+    <li>Belastbaar is de verkoopprijs min de aanschaffingswaarde. Makelaarsloon en beurstaks zijn niet aftrekbaar. <span>rn. 130, 171</span></li>
+    <li>Had je het effect al vóór 2026, dan start je van de laatste slotkoers van 2025. <span>rn. 158</span></li>
+    <li>Een hogere historische aankoopprijs verlaagt je meerwaarde hoogstens tot nul. Een minderwaarde levert ze nooit op. <span>rn. 167-168</span></li>
+    <li>Wat je eerst kocht, verkoop je eerst, per effectenrekening. <span>rn. 144</span></li>
+    <li>Vreemde munt: aankoop en verkoop elk tegen de ECB-koers van hun eigen dag. <span>rn. 129</span></li>
+    <li>Minderwaarden verreken je enkel in hetzelfde jaar, met je eigen meerwaarden uit dezelfde categorie. Verlies van vóór 31/12/2025 telt niet. <span>rn. 174, 176</span></li>
+    <li>Het tarief is 10%, zonder gemeentebelasting. Vrijgesteld is 10.000 euro per persoon voor 2026. Wat je van de eerste 1.000 euro niet gebruikt, komt er in 2027 bij. <span>rn. 92-96, 118</span></li>
+    <li>Echtgenoten met een gemeenschappelijk vermogen geven elk de helft aan, elk met een eigen vrijstelling. <span>rn. 15, 92</span></li>
+    <li>Bij een splitsing of een omruiling door een fusie betaal je nog niets: de oorspronkelijke waarde loopt door tot je verkoopt. <span>reparatiewet</span></li>
+    <li>Wisselresultaat op cash telt niet mee als die geldrekening hoofdzakelijk voor je effecten dient. <span>rn. 82, reparatiewet</span></li>
+    <li>Een optie die waardeloos vervalt of een geschrapt effect telt niet als minderwaarde. Dat is de gangbare lezing, de circulaire regelt het niet uitdrukkelijk.</li>
+    <li>Niet voor vennootschappen, belangen van 20% of meer, interne meerwaarden en verzekeringen.</li>
+  </ul>
+  <p style="margin-top:22px">Dit is een berekening, geen fiscaal advies.</p>
+  <p class="klein zacht" style="margin-top:8px">rn. = randnummer in <a href="https://blog.oeccbb.be/nl/article/circulaire-2026c74-over-de-belasting-op-meerwaarden-op-financiele-activa-in-de-personenbelasting/31950">circulaire 2026/C/74</a>. De <a href="https://www.dvdtaxlaw.be/reparatiewet-meerwaardebelasting-2026/">reparatiewet</a> werd op 17 december 2026 goedgekeurd in de Kamer. Zie ook <a href="https://www.wikifin.be/nl/de-meerwaardebelasting">Wikifin</a> en de <a href="https://fin.belgium.be/nl/particulieren/belastingaangifte/inkomsten/meerwaardebelasting">FOD Financiën</a>. Regels nagekeken op 26 december 2026. <span id="koersstand"></span></p>
+</div></section>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="rekenkern.js"></script>
+<script>
+{
+const K = window.Kern, $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nl = (n, d = 2, m = d) => n == null || isNaN(n) ? '' : (Math.abs(n) < 0.5 * 10 ** -m ? 0 : n).toLocaleString('nl-BE', { minimumFractionDigits: d, maximumFractionDigits: m }).replace('-', '−');
+const eur = (n, d) => '€ ' + nl(n, d);
+const dag = d => d ? d.split('-').reverse().join('/') : '';
+const inv = n => n == null || n === '' ? '' : String(+(+n).toFixed(6)).replace('.', ',');      // terug in een invoerveld
+const kleur = n => n < -0.005 ? ' neg' : '';
+const leeg = () => ({ st: [], personen: 1, elders: 0, ingehouden: 0, fxFoto: 'broker', H: {}, D: {}, A: {}, V: {}, FX: {}, sim: {}, voorbeeld: false });
+let S = leeg(), R = null, fouten = [], stand = null, timer = 0;
+const geladen = new Set();
+
+async function haal(naam) {
+  if (geladen.has(naam)) return;
+  const r = await fetch(naam); if (!r.ok) throw new Error(naam);
+  stand = K.laadKoersen(await r.text()); geladen.add(naam);
+}
+function wis() { const { personen, elders, ingehouden } = S; S = { ...leeg(), personen, elders, ingehouden }; }
+
+/** Herberekenen na elke wijziging. Uitgesteld, zodat de tabtoets eerst het volgende veld kan bereiken. */
+function ververs() {
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    R = K.bereken(S);
+    if (R.nodigVanaf) {
+      const nw = ['koersen-2025.csv', ...(R.nodigVanaf < '2025-01-01' ? ['koersen-2015-2024.csv'] : [])].filter(f => !geladen.has(f));
+      if (nw.length) { try { await Promise.all(nw.map(haal)); } catch (e) { /* aankoopprijs blijft dan zelf in te vullen */ } R = K.bereken(S); }
+    }
+    const f = document.activeElement?.id, sel = f && document.activeElement.selectionStart;
+    teken();
+    if (f && document.activeElement?.id !== f && $(f)) { $(f).focus({ preventScroll: true }); try { $(f).setSelectionRange(sel, sel); } catch (e) { /* select-veld */ } }
+  }, 0);
+}
+
+// ------------------------------------------------------------------ tekenen
+function teken() {
+  const heeft = S.st.length > 0;
+  tekenBestanden(); tekenVragen(); tekenUitslag(heeft);
+
+  $('effecten').innerHTML = R.effecten.map(e => `<tr><td class="name">${esc(e.sym)}${e.naam && e.naam !== e.sym ? `<br><small class="zacht">${esc(e.naam)}</small>` : ''}</td><td class="r${kleur(e.broker)}">${e.broker == null ? '' : nl(e.broker)}</td>${e.open ? '<td class="r" colspan="2">nog in te vullen</td>' : `<td class="r${kleur(e.res)}">${nl(e.res)}</td><td class="r${kleur(e.resH)}">${nl(e.resH)}</td>`}</tr>`).join('') || '<tr><td colspan="4">Nog geen verkopen.</td></tr>';
+  const let_ = R.punten.filter(p => p.ernst !== 'fout').sort((a, b) => (a.ernst === 'info') - (b.ernst === 'info'));
+  $('punten').innerHTML = let_.map(p => `<li>${esc(p.tekst)}${p.extra.length ? `<small>${esc(p.extra.slice(0, 12).join(', '))}${p.extra.length > 12 ? ` en ${p.extra.length - 12} andere` : ''}</small>` : ''}</li>`).join('') || '<li>Geen bijzondere punten gevonden.</li>';
+
+  tekenKeuze();
+  tekenSim(heeft);
+  const z = K.zelftest(), goed = z.filter(t => t.ok).length;
+  $('checks').innerHTML = [...R.checks, { naam: 'Rekenkern', ok: goed === z.length, tekst: `${goed} van ${z.length} cijfervoorbeelden uit de circulaire komen juist uit.`, detail: z.filter(t => !t.ok).map(t => 'rn. ' + t.rn) }]
+    .map(c => `<li class="${c.ok ? '' : 'nok'}"><b>${c.ok ? 'Klopt' : 'Wijkt af'}</b><span>${R.rekeningen.length > 1 && c.rek ? `Rekening ${masker(c.rek)}: ` : ''}${esc(c.tekst)}${c.detail.length ? `<small>${esc(c.detail.slice(0, 10).join('; '))}${c.detail.length > 10 ? ` en ${c.detail.length - 10} andere` : ''}</small>` : ''}</span></li>`).join('');
+  $('d-detail').hidden = !R.rijen.length;
+  $('detail').innerHTML = R.rijen.map(r => `<tr><td class="name">${esc(r.sym)}</td><td>${dag(r.d)}</td><td class="r">${nl(r.q, 0, 4)}</td><td class="r">${nl(r.su, 2, 4)} ${esc(r.ccy)}</td><td class="r">${r.ccy === 'EUR' || !r.fxs ? '' : nl(1 / r.fxs, 4)}</td><td>${herkomst(r)}</td><td class="r">${r.soort === 'onbekend' ? (r.lotEUR == null ? '' : nl(r.lotEUR, 2, 4) + ' EUR') : nl(r.cu, 2, 4) + ' ' + esc(r.lccy)}</td><td class="r">${r.lccy === 'EUR' || !r.lfx ? '' : nl(1 / r.lfx, 4)}</td><td class="r${kleur(r.res)}">${r.res == null ? 'open' : nietMee(r) ? 'niet mee' : nl(r.res)}</td><td class="r${kleur(r.resH)}">${r.resH == null || nietMee(r) ? '' : nl(r.resH)}</td></tr>`).join('');
+  $('koersstand').textContent = stand ? `ECB-koersen tot en met ${dag(stand.tot)}.` : '';
+}
+const nietMee = r => ['vervallen', 'geschrapt', 'uitoefening'].includes(r.vlag);
+const masker = r => esc(r.length > 5 && /\d{3}$/.test(r) ? 'eindigend op ' + r.slice(-3) : r);
+const herkomst = r => r.soort === 'foto' ? 'waarde 31/12/2025' : r.soort === 'onbekend' ? 'zelf ingevuld' : r.soort === 'short' ? 'geopend ' + dag(r.ld) : 'aankoop ' + dag(r.ld);
+
+function tekenBestanden() {
+  const s25 = S.st.some(s => s.tot === K.FOTO), s26 = S.st.some(s => s.tot > K.FOTO);
+  const sts = [...S.st].sort((a, b) => a.rek + a.van < b.rek + b.van ? -1 : 1);
+  $('bestanden').innerHTML = sts.map(s => `<li><span class="wat">${s.tot.slice(0, 4)}</span><span>${dag(s.van)} tot ${dag(s.tot)}, ${s.tot <= K.FOTO ? `${s.open.length} posities op de einddatum` : `${s.trades.length} transacties`}${new Set(S.st.map(x => x.rek)).size > 1 ? ', rekening ' + masker(s.rek) : ''}</span>${S.voorbeeld ? '' : `<button class="tekstknop" data-weg="${S.st.indexOf(s)}">Verwijder</button>`}</li>`).join('')
+    + (S.st.length && !s25 ? '<li><span class="wat">2025</span><span class="neg">Jaaroverzicht nog nodig</span></li>' : '') + (S.st.length && !s26 ? '<li><span class="wat">2026</span><span class="neg">Statement nog nodig</span></li>' : '')
+    + fouten.map(f => `<li><span class="wat neg">${f.kop || 'Fout'}</span><span>${esc(f.naam)}: ${esc(f.tekst)}</span></li>`).join('');
+}
+
+function tekenVragen() {
+  const q = [];
+  R.vraagFx.forEach((f, i) => q.push(`<li><label for="FX-${i}"><b>Koers ${esc(f.ccy)} op ${dag(f.d)}.</b> Hoeveel ${esc(f.ccy)} was 1 euro waard? Deze dag zit nog niet in de tool. <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html">Koersen van de ECB</a></label><input type="text" id="FX-${i}" data-fx="${esc(f.id)}" inputmode="decimal" autocomplete="off"></li>`));
+  Object.keys(S.FX).filter(k => !R.vraagFx.some(f => f.id === k)).forEach((k, i) => q.push(`<li><label for="FXi-${i}">Koers ${esc(k.slice(0, 3))} op ${dag(k.slice(4))}, zelf ingevuld</label><input type="text" id="FXi-${i}" data-fx="${esc(k)}" inputmode="decimal" autocomplete="off" value="${inv(S.FX[k])}"></li>`));
+  R.vraagA.forEach((a, i) => q.push(`<li><label for="A-${i}"><b>${esc(a.sym)}, ${nl(a.q, 0, 4)} stuks verkocht op ${dag(a.d)}:</b> ${esc(a.reden)}. Aanschaffingswaarde per stuk in euro, zonder kosten. Had je het stuk al vóór 2026, neem dan de waarde op 31/12/2025.</label><input type="text" id="A-${i}" data-a="${esc(a.id)}" inputmode="decimal" autocomplete="off" value="${inv(a.waarde)}"></li>`));
+  R.vraagV.forEach((v, i) => q.push(`<li><label for="V-${i}"><b>Afsplitsing van ${esc(v.nieuw)} uit ${esc(v.oud)} op ${dag(v.d)}.</b> Hoeveel procent van de aanschaffingswaarde gaat naar ${esc(v.nieuw)}? De reparatiewet legt de verdeelsleutel vast. Leeg betekent: alles blijft bij ${esc(v.oud)}.</label><input type="text" id="V-${i}" data-v="${esc(v.id)}" inputmode="decimal" autocomplete="off" value="${inv(v.deel)}"></li>`));
+  $('vraaglijst').innerHTML = q.join(''); $('vragen').hidden = !q.length;
+}
+
+function tekenUitslag(heeft) {
+  const a = K.belasting(R.std.netto + S.elders, S.personen, S.ingehouden), b = K.belasting(R.met.netto + S.elders, S.personen, S.ingehouden);
+  const m = [];
+  if (S.voorbeeld) m.push('<li>Voorbeeld met fictieve effecten. <button class="tekstknop" id="wis-vb">Wis het voorbeeld</button></li>');
+  if (R.onvolledig) m.push(`<li class="f">Nog geen eindcijfer: ${R.onvolledig === 1 ? '1 verkoop mist' : R.onvolledig + ' verkopen missen'} gegevens en ${R.onvolledig === 1 ? 'telt' : 'tellen'} niet mee.</li>`);
+  R.punten.filter(p => p.ernst === 'fout').forEach(p => m.push(`<li class="f">${esc(p.tekst)}${p.extra.length ? ' ' + esc(p.extra.slice(0, 6).join(', ')) + '.' : ''}</li>`));
+  if (R.checks.some(c => !c.ok)) m.push('<li class="f">Niet alle controles kloppen. Bekijk ze onderaan vóór je dit cijfer gebruikt.</li>');
+  if (S.personen === 1 && R.rekeningen.some(r => /joint/i.test(r.klant))) m.push('<li>Gezamenlijke rekening herkend. Is het vermogen gemeenschappelijk, kies dan bij Vrijstelling voor 2 partners.</li>');
+  if (a.verlies < -0.005) m.push(`<li>Netto verlies van ${eur(-a.verlies)}. Dat neem je niet mee naar volgend jaar.</li>`);
+  if (!heeft && !S.voorbeeld) m.push('<li>Laad je bestanden om te beginnen. <button class="tekstknop" id="toon-vb">Toon het voorbeeld</button></li>');
+  $('melding').innerHTML = m.join('');
+  const voorl = R.onvolledig || R.punten.some(p => p.ernst === 'fout') || R.checks.some(c => !c.ok), kop = x => (x.saldo < -0.005 ? 'Terug te vragen' : 'Te betalen') + (voorl ? ', voorlopig' : '');
+  $('kop1').textContent = kop(a); $('g1').textContent = eur(Math.abs(a.saldo));
+  const zelfde = Math.abs(a.saldo - b.saldo) < 0.005;
+  $('kop2').textContent = 'Met je historische aankoopprijs'; $('g2').textContent = eur(Math.abs(b.saldo));
+  const open = R.keuze.filter(k => k.winst > 0.005 && teVragen(k)).length;
+  $('u2').textContent = open ? `Nog niet volledig: van ${open} ${open === 1 ? 'effect' : 'effecten'} ontbreekt je aankoopdag of aankoopprijs.` : zelfde ? 'Geen verschil voor deze verkopen.' : `Scheelt ${eur(a.saldo - b.saldo)}. Op verzoek, met bewijs van je aankoopprijs.`;
+  const zet = (p, x, r) => {
+    const v = { plus: r.plus, min: r.min, netto: x.netto, vrij: -x.gebruikt, basis: x.basis, tax: x.tax, saldo: x.saldo, over: x.over };
+    for (const k in v) { const e = $(p + '-' + k); e.textContent = nl(v[k]); }
+  };
+  zet('s', a, R.std); zet('m', b, R.met);
+  $('t-saldo').textContent = a.saldo < -0.005 ? 'Terug te vragen' : 'Te betalen'; $('pp').textContent = S.personen > 1 ? ', per partner' : '';
+  const max = Math.max(a.netto, b.netto, a.vrij) || 1, balk = (t, x) => `<div class="balk"><div class="t">${t}</div><div class="baan"><i class="v" style="width:${100 * x.gebruikt / max}%"></i><i class="b" style="width:${100 * x.basis / max}%"></i></div><div class="on"><span>${eur(x.gebruikt, 0)} vrijgesteld</span><span>${x.basis > 0.005 ? eur(x.basis, 0) + ' belastbaar' : eur(x.ruimte, 0) + ' vrijstelling over'}</span></div></div>`;
+  $('balken').innerHTML = balk('Standaard', a) + (zelfde ? '' : balk('Met historische aankoopprijs', b));
+}
+
+/** Enkel tonen waar de keuze iets verandert of kan veranderen. De rest staat met naam onder de tabel. */
+const opsom = l => { const n = [...new Set(l.map(k => k.sym))], t = n.slice(0, 12); return n.length > 12 ? t.join(', ') + ` en ${n.length - 12} andere` : t.length > 1 ? t.slice(0, -1).join(', ') + ' en ' + t[t.length - 1] : t[0]; };
+const teVragen = k => k.H == null && !k.nooit;
+function tekenKeuze() {
+  const alle = R.keuze.filter(k => k.winst > 0.005), toon = alle.filter(k => k.bron === 'zelf' || k.bron === 'dag' || teVragen(k) || k.H > k.foto);
+  const rest = alle.filter(k => !toon.includes(k)), laag = rest.filter(k => !k.nooit), nooit = rest.filter(k => k.nooit);
+  const kost = k => `${nl(k.kost, 2, 4)} ${esc(k.ccy)}`;
+  const uitleg = k => k.bron === 'statements' ? 'Uit de aankopen in je statements' : k.bron === 'kostprijs' ? 'Kostprijs bij je broker, kosten inbegrepen. Zonder kosten ligt hij iets lager.'
+    : k.bron === 'dag' ? `${kost(k)} bij je broker, omgerekend tegen de koers van ${dag(k.dag)}: ${nl(k.H, 2, 4)} EUR. Kosten inbegrepen.` : k.bron === 'zelf' ? 'Zelf ingevuld'
+    : k.dag ? `Geen koers voor ${dag(k.dag)}. Kies een dag van 02/01/2015 tot en met 31/12/2025, of vul je aankoopprijs in euro in.`
+    : k.kost && k.ccy !== 'EUR' ? `Je broker noteert ${kost(k)}, maar niet wanneer je kocht. Vul je aankoopdag in, dan rekent de tool om. Kocht je in meerdere keren, laad dan de jaaroverzichten van toen.` : 'Niet gevonden in je statements. Vul je gemiddelde aankoopprijs in euro in, zonder kosten.';
+  $('s-keuze').hidden = !alle.length; $('keuze').closest('.scroll').hidden = !toon.length;
+  $('keuze').innerHTML = toon.map((k, i) => { const metDag = k.kost && k.ccy !== 'EUR'; return `<tr><td>${esc(k.sym)}</td><td class="r">${nl(k.foto, 2, 4)}</td><td>${k.bron === 'statements' ? nl(k.H, 2, 4) : `<input type="text" class="smal" id="H-${i}" data-h="${esc(k.id)}" autocomplete="off" aria-label="${metDag ? 'Aankoopdag of aankoopprijs in euro van' : 'Aankoopprijs in euro van'} ${esc(k.sym)}" placeholder="${metDag ? 'dd/mm/jjjj' : ''}" value="${k.dag && k.bron !== 'zelf' ? dag(k.dag) : k.H ? inv(+k.H.toFixed(4)) : ''}">`}</td><td>${uitleg(k)}</td><td class="r">${teVragen(k) ? 'nog open' : k.effect < -0.005 ? nl(k.effect) : 'geen'}</td></tr>`; }).join('');
+  $('keuze-rest').innerHTML = [laag.length && `Geen verschil bij ${esc(opsom(laag))}: je kocht goedkoper dan de waarde op 31/12/2025.`,
+    nooit.length && `${laag.length ? 'Ook niet' : 'Geen verschil'} bij ${esc(opsom(nooit))}. Je aankoopdag staat niet in je statements, maar zelfs tegen de gunstigste wisselkoers sinds 2015 ligt je aankoopprijs lager.`].filter(Boolean).join(' ');
+}
+
+const lokaal = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function tekenSim(heeft) {
+  const os = R.open.filter(o => o.lots.length && o.lots.every(l => l.q > 0) && !/^(Futures|Options On Futures|CFDs)/.test(o.cat)), vandaag = lokaal();
+  const toon = heeft && os.length && vandaag <= K.JAAR + '-12-31' && !R.rekeningen.some(r => r.tot === K.JAAR + '-12-31');
+  $('s-sim').hidden = !toon; if (!toon) return;
+  let fout = '';
+  const rij = os.map((o, i) => {
+    const s = S.sim[o.id] || {}, px = s.px ?? o.slot, q = s.q || 0, tot = o.lots.reduce((a, l) => a + l.q, 0), k = stand && K.koers(o.ccy, o.ccy === 'EUR' ? K.FOTO : stand.tot), r = k && k.r;
+    const goed = px > 0 && r > 0, lat = goed ? K.simuleer(o, tot, px, r, vandaag) : null, x = goed && q > 0 ? K.simuleer(o, q, px, r, vandaag) : null, telt = x && !x.teveel && !x.tekort;
+    if (q > 0 && !telt) fout = !x ? `Vul een koers in voor ${o.sym}.` : x.teveel ? `Je hebt niet zoveel stuks van ${o.sym}.` : `Voor ${o.sym} ontbreekt een aanschaffingswaarde.`;
+    return { o, i, px, q, tot, r, telt, lat: lat && !lat.tekort ? lat.res : null, res: telt ? x.res : 0, resH: telt ? x.resH : 0 };
+  });
+  const som = k => rij.reduce((a, x) => a + x[k], 0), std = R.std.netto + S.elders, met = R.met.netto + S.elders, bel = n => K.belasting(n, S.personen, 0), nu = bel(std);
+  // Per effect: het aantal dat wegwerkt wat na de andere ingevulde verkopen nog belastbaar is.
+  for (const x of rij) if (x.lat != null) {
+    x.a = K.nodig(x.o, bel(std + som('res') - x.res).basis, x.px, x.r, false, vandaag);
+    x.b = K.nodig(x.o, bel(met + som('resH') - x.resH).basis, x.px, x.r, true, vandaag);
+  }
+  const knop = (x, y) => `<button class="tekstknop" data-vul="${esc(x.o.id)}" data-n="${y.n}" aria-label="Vul ${nl(y.n, 0, 4)} stuks ${esc(x.o.sym)} in">${nl(y.n, 0, 4)}</button>`;
+  const doel = x => !x.a ? 'onbekend' : !x.a.n ? (x.a.tekort ? 'geen verlies' : 'niet nodig') : x.a.tekort ? `${knop(x, x.a)}<small>volstaat niet, dekt ${eur(-x.a.res, 0)}</small>`
+    : knop(x, x.a) + (!x.b || x.b.tekort || x.b.n === x.a.n ? '' : `<small>historisch: ${x.b.n ? knop(x, x.b) : 'niet nodig'}</small>`);
+  $('simkop').textContent = nu.basis > 0.005 ? `Zonder extra verkopen is ${eur(nu.basis)} belastbaar, na aftrek van je vrijstelling. Per effect zie je hoeveel stuks je met verlies moet verkopen om dat op nul te brengen. Klik op het aantal om het in te vullen. De andere aantallen passen zich aan.` : 'Er is nu niets belastbaar. Vul een aantal in om te zien wat een verkoop verandert.';
+  $('sim').innerHTML = [...rij].sort((a, b) => Math.abs(b.lat || 0) - Math.abs(a.lat || 0)).map(x => { const { o, i, px, q, tot, lat } = x; return `<tr><td>${esc(o.sym)}</td><td class="r">${nl(tot, 0, 4)}</td><td class="r${kleur(lat)}">${lat == null ? 'onbekend' : nl(lat)}</td><td><input type="text" class="smal" id="sp-${i}" data-sp="${esc(o.id)}" inputmode="decimal" autocomplete="off" aria-label="Koers ${esc(o.sym)}" value="${px ? inv(+px.toFixed(4)) : ''}"> ${esc(o.ccy)}${/Option|Warrant/.test(o.cat) ? ' per contract' : ''}</td><td class="doel">${doel(x)}</td><td><input type="text" class="smal" id="sq-${i}" data-sq="${esc(o.id)}" inputmode="decimal" autocomplete="off" aria-label="Aantal te verkopen ${esc(o.sym)}" value="${q ? inv(q) : ''}"></td></tr>`; }).join('');
+  const na = bel(std + som('res')), nb = bel(met + som('resH')), vak = (t, w) => `<span>${t}<b>${w}</b></span>`;
+  $('simuit').innerHTML = fout ? esc(fout) : rij.some(x => x.telt)
+    ? vak('Resultaat van deze verkopen', eur(som('res'))) + vak('Nog belastbaar', eur(na.basis)) + vak('Belasting standaard', eur(na.tax)) + vak('Belasting historisch', eur(nb.tax)) + vak('Verschil met nu', eur(na.tax - nu.tax)) + (na.verlies < -0.005 ? vak('Netto verlies, niet overdraagbaar', eur(-na.verlies)) : vak('Vrijstelling over', eur(na.ruimte)))
+    : vak('Nu belastbaar', eur(nu.basis)) + vak('Belasting nu', eur(nu.tax)) + vak('Vrijstelling over', eur(nu.ruimte));
+  $('simnoot').textContent = `Gerekend met de slotkoers uit je statement en de wisselkoers van ${dag(stand && stand.tot)}, vóór kosten. Op de verkoopdag verschuift het nodige aantal mee met de koers en de wisselkoers. De dag van de transactie telt, niet die van de afwikkeling.`;
+}
+
+// ------------------------------------------------------------------ invoer
+async function laad(files) {
+  const nieuw = []; fouten = [];
+  for (const f of files) { try { if (f.size > 3e7) throw new Error('Dit bestand is te groot voor een Activity Statement.'); nieuw.push(K.leesStatement(await f.text(), f.name)); } catch (e) { fouten.push({ naam: f.name, tekst: e.message }); } }
+  if (nieuw.length && S.voorbeeld) wis();
+  for (const s of nieuw) { S.st = S.st.filter(x => !(x.rek === s.rek && x.van === s.van && x.tot === s.tot)); S.st.push(s); }
+  ververs();
+}
+async function voorbeeld() {
+  const t = await Promise.all(['voorbeeld-2025.csv', 'voorbeeld-2026.csv'].map(async f => { const r = await fetch(f); if (!r.ok) throw new Error(f); return K.leesStatement(await r.text(), f); }));
+  S = { ...S, st: t, voorbeeld: true };
+}
+const getal = (el, min = -Infinity) => { const n = K.getal(el.value); const goed = !isNaN(n) && n >= min; el.setAttribute('aria-invalid', !goed && el.value.trim() !== ''); return goed ? n : null; };
+
+document.addEventListener('change', e => {
+  const t = e.target, d = t.dataset;
+  if (t.id === 'bestand') { laad([...t.files]); t.value = ''; return; }
+  if (t.id === 'elders' || t.id === 'ingehouden') { const n = getal(t) ?? 0; S[t.id] = n; t.value = nl(n, 0, 2).replace('−', '-'); }
+  else if (t.id === 'personen') S.personen = +t.value;
+  else if (t.id === 'fxfoto') S.fxFoto = t.value;
+  else if (d.h) { const dd = K.datumIn(t.value), n = dd ? null : getal(t, 0); delete S.H[d.h]; delete S.D[d.h]; if (dd) S.D[d.h] = dd; else if (n > 0) S.H[d.h] = n; }   // een datum of een prijs in euro
+  else if (d.a) { const n = getal(t, 0); if (n != null) S.A[d.a] = n; else delete S.A[d.a]; }
+  else if (d.v) { const n = getal(t, 0); if (n != null) S.V[d.v] = Math.min(100, n); else delete S.V[d.v]; }
+  else if (d.fx) { const n = getal(t, 0); if (n > 0) S.FX[d.fx] = n; else delete S.FX[d.fx]; }
+  else if (d.sq) { S.sim[d.sq] = { ...S.sim[d.sq], q: getal(t, 0) }; }
+  else if (d.sp) { S.sim[d.sp] = { ...S.sim[d.sp], px: getal(t, 0) ?? undefined }; }
+  else return;
+  ververs();
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.id === 'wis-vb') wis();
+  else if (d.vul) S.sim[d.vul] = { ...S.sim[d.vul], q: +d.n };
+  else if (b.id === 'toon-vb') { try { await voorbeeld(); } catch (x) { return; } }
+  else if (d.weg) S.st.splice(+d.weg, 1);
+  else if (b.id === 'kopieer') { kopieer(); return; }
+  else return;
+  ververs();
+});
+for (const ev of ['dragover', 'dragleave', 'drop']) addEventListener(ev, e => { if (![...(e.dataTransfer?.types || [])].includes('Files')) return; e.preventDefault(); $('drop').classList.toggle('over', ev === 'dragover'); if (ev === 'drop') laad([...e.dataTransfer.files]); });
+
+function kopieer() {
+  const g = (n, d = 8) => n == null ? '' : String(+n.toFixed(d)).replace('.', ',');
+  const kop = ['Rekening', 'Effect', 'Naam', 'Verkoopdatum', 'Aantal', 'Verkoopprijs', 'Munt', '1 EUR = (verkoop)', 'Herkomst', 'Aankoopprijs', 'Munt', '1 EUR = (aankoop)', 'Resultaat EUR', 'Resultaat historisch EUR', 'Niet meegerekend EUR'];
+  const rs = R.rijen.map(r => [r.rek, r.sym, r.naam, dag(r.d), g(r.q), g(r.su), r.ccy, r.fxs ? g(1 / r.fxs, 6) : '', herkomst(r), r.soort === 'onbekend' ? g(r.lotEUR) : g(r.cu), r.soort === 'onbekend' ? 'EUR' : r.lccy, r.lfx ? g(1 / r.lfx, 6) : '', g(r.res, 2), g(r.resH, 2), r.niet ? g(r.niet, 2) : '']);
+  const a = K.belasting(R.std.netto + S.elders, S.personen, S.ingehouden), b = K.belasting(R.met.netto + S.elders, S.personen, S.ingehouden);
+  const sam = [['Meerwaardebelasting 2026', 'Standaard', 'Historisch'], ['Meerwaarden', g(R.std.plus, 2), g(R.met.plus, 2)], ['Minderwaarden', g(R.std.min, 2), g(R.met.min, 2)], ['Andere broker, netto', g(S.elders, 2), g(S.elders, 2)], ['Netto resultaat', g(a.netto, 2), g(b.netto, 2)], [`Vrijstelling (${S.personen} ${S.personen > 1 ? 'partners' : 'persoon'})`, g(-a.gebruikt, 2), g(-b.gebruikt, 2)], ['Belastbaar', g(a.basis, 2), g(b.basis, 2)], ['Belasting aan 10%', g(a.tax, 2), g(b.tax, 2)], ['Al ingehouden', g(S.ingehouden, 2), g(S.ingehouden, 2)], ['Te betalen', g(a.saldo, 2), g(b.saldo, 2)], [],
+    ['Na te kijken'], ...R.punten.map(p => [p.tekst + (p.extra.length ? ' ' + p.extra.join(', ') : '')]), ...R.checks.filter(c => !c.ok).map(c => ['Controle wijkt af: ' + c.tekst + ' ' + c.detail.join('; ')]), []];
+  const t = [...sam, kop, ...rs].map(r => r.map(c => String(c ?? '').replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
+  const uit = $('kopie-uit'), hulp = () => { const k = $('kopie-tekst'); k.hidden = false; k.value = t; k.focus(); k.select(); uit.textContent = 'Kopieer de geselecteerde tekst hieronder.'; };
+  try { navigator.clipboard.writeText(t).then(() => { uit.textContent = 'Gekopieerd: samenvatting, punten en detail. Plak in Excel.'; }, hulp); } catch (e) { hulp(); }
+}
+
+/** Dagen die nog niet in koersen-2026.csv zitten, rechtstreeks van de ECB. Er gaat niets van de gebruiker mee. */
+async function nieuweKoersen() {
+  if (!stand) return;
+  const na = new Date(Date.parse(stand.tot + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10), eind = K.JAAR + '-12-31';
+  if (na > eind || na > lokaal()) return;
+  const munten = ['USD', 'GBP', 'CHF', 'CAD', 'AUD', 'NZD', 'SEK', 'NOK', 'DKK', 'JPY', 'HKD', 'SGD', 'PLN', 'CZK', 'HUF', 'ILS', 'ZAR', 'MXN', 'CNY', 'INR', 'KRW', 'MYR'];
+  try {
+    const r = await fetch(`https://data-api.ecb.europa.eu/service/data/EXR/D.${munten.join('+')}.EUR.SP00.A?startPeriod=${na}&endPeriod=${eind}&format=csvdata&detail=dataonly`);
+    if (!r.ok) return;
+    const [h, ...rs] = K.csv(await r.text()), per = {}; if (!h) return;
+    const m = h.indexOf('CURRENCY'), d = h.indexOf('TIME_PERIOD'), w = h.indexOf('OBS_VALUE');
+    for (const x of rs) if (Number(x[w]) > 0 && /^\d{4}-\d\d-\d\d$/.test(x[d])) (per[x[d]] ??= {})[x[m]] = x[w];
+    const nw = Object.keys(per).filter(x => per[x].USD).sort(); if (!nw.length) return;
+    stand = K.laadKoersen(['Datum,' + munten.join(','), ...nw.map(x => x + ',' + munten.map(c => per[x][c] || '').join(','))].join('\n')); ververs();
+  } catch (e) { /* geen verbinding met de ECB: de tool vraagt een ontbrekende koers dan aan de gebruiker */ }
+}
+
+// ------------------------------------------------------------------ start
+async function start(oud) {
+  try { await haal('koersen-2026.csv'); } catch (e) { fouten.push({ naam: 'Wisselkoersen', tekst: 'niet geladen. Herlaad de pagina. Effecten in euro worden wel berekend.' }); }
+  const vb = !(oud && oud.st) || oud.voorbeeld;
+  if (oud && oud.st) { S = { ...leeg(), ...oud }; if (oud.opnieuw) fouten.push({ kop: 'Opnieuw', naam: 'De pagina is vernieuwd', tekst: 'kies je bestanden nog eens.' }); delete S.opnieuw; }
+  if (vb) { try { await voorbeeld(); } catch (e) { S = leeg(); } }
+  $('personen').value = S.personen; $('fxfoto').value = S.fxFoto; for (const k of ['elders', 'ingehouden']) $(k).value = nl(S[k], 0, 2).replace('−', '-');
+  ververs(); nieuweKoersen();
+}
+// Bij een nieuwe versie van de pagina blijven de eigen rijen en instellingen staan; statements worden bewust niet doorgegeven.
+window.claude?.hot?.snapshot(() => ({ ...S, st: [], opnieuw: !S.voorbeeld && S.st.length > 0 }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script>
+<script>
+// De kaart in Ghost volgt de hoogte van deze pagina.
+{ const meld = () => parent.postMessage({ mwbHoogte: Math.ceil(document.documentElement.getBoundingClientRect().height) }, '*'), kijk = new ResizeObserver(meld); kijk.observe(document.documentElement); addEventListener('load', meld); }
+</script>
+</body>
+</html>

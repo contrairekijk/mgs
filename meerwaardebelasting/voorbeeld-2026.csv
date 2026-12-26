@@ -1,0 +1,71 @@
+Statement,Header,Field Name,Field Value
+Statement,Data,BrokerName,Voorbeeldbroker
+Statement,Data,Title,Activity Statement
+Statement,Data,Period,"January 1, 2026 - December 24, 2026"
+Statement,Data,WhenGenerated,"2026-12-26, 05:20:11 EST"
+Account Information,Header,Field Name,Field Value
+Account Information,Data,Name,Voorbeeld
+Account Information,Data,Account,U0000000
+Account Information,Data,Account Type,Individual
+Account Information,Data,Customer Type,Individual
+Account Information,Data,Account Capabilities,Cash
+Account Information,Data,Base Currency,EUR
+Mark-to-Market Performance Summary,Header,Asset Category,Symbol,Prior Quantity,Current Quantity,Prior Price,Current Price,Mark-to-Market P/L Position,Mark-to-Market P/L Transaction,Mark-to-Market P/L Commissions,Mark-to-Market P/L Other,Mark-to-Market P/L Total,Code
+Mark-to-Market Performance Summary,Data,Stocks,ALP,120,0,96,--,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,DLT,0,2000,--,11.9,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,HVB,600,1200,18.4,8.15,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,KBM,5000,2000,4.1,8.35,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,NZE,400,0,31.2,--,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,WRE,90,50,108.6,124.8,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Stocks,ZST,0,300,--,23.1,0,0,0,0,0,
+Mark-to-Market Performance Summary,Data,Equity and Index Options,ZST 18SEP26 25 C,0,0,--,--,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Header,Asset Category,Symbol,Cost Adj.,Realized S/T Profit,Realized S/T Loss,Realized L/T Profit,Realized L/T Loss,Realized Total,Unrealized S/T Profit,Unrealized S/T Loss,Unrealized L/T Profit,Unrealized L/T Loss,Unrealized Total,Total,Code
+Realized & Unrealized Performance Summary,Data,Stocks,ALP,0,0,-3075.529386,0,0,-3075.529386,0,0,0,0,0,-3075.529386,
+Realized & Unrealized Performance Summary,Data,Stocks,DLT,0,0,0,0,0,0,0,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Data,Stocks,HVB,0,0,0,0,0,0,0,0,0,0,0,0,
+Realized & Unrealized Performance Summary,Data,Stocks,KBM,0,4264.002987,0,0,0,4264.002987,0,0,0,0,0,4264.002987,
+Realized & Unrealized Performance Summary,Data,Stocks,NZE,0,11443.09,0,0,0,11443.09,0,0,0,0,0,11443.09,
+Realized & Unrealized Performance Summary,Data,Stocks,WRE,0,793.307778,0,0,0,793.307778,0,0,0,0,0,793.307778,
+Realized & Unrealized Performance Summary,Data,Stocks,ZST,0,9433.113852,0,0,0,9433.113852,0,0,0,0,0,9433.113852,
+Realized & Unrealized Performance Summary,Data,Equity and Index Options,ZST 18SEP26 25 C,0,0,-194.589878,0,0,-194.589878,0,0,0,0,0,-194.589878,
+Realized & Unrealized Performance Summary,Data,Total (All Assets),,0,0,0,0,0,22663.395353,0,0,0,0,0,22663.395353,
+Open Positions,Header,DataDiscriminator,Asset Category,Currency,Symbol,Quantity,Mult,Cost Price,Cost Basis,Close Price,Value,Unrealized P/L,Code
+Open Positions,Data,Summary,Stocks,CAD,KBM,2000,1,5.60672,11213.44,8.35,16700,5486.56,
+Open Positions,Data,Summary,Stocks,EUR,DLT,2000,1,21.42568,42851.36,11.9,23800,-19051.36,
+Open Positions,Data,Summary,Stocks,EUR,HVB,1200,1,8.610316667,10332.38,8.15,9780,-552.38,
+Open Positions,Data,Summary,Stocks,EUR,WRE,50,1,101.421555556,5071.077778,124.8,6240,1168.922222,
+Open Positions,Data,Summary,Stocks,USD,ZST,300,1,15.11812,4535.436,23.1,6930,2394.564,
+Forex Balances,Header,Asset Category,Currency,Description,Quantity,Cost Price,Cost Basis in EUR,Close Price,Value in EUR,Unrealized P/L in EUR,Code
+Forex Balances,Data,Forex,EUR,CAD,0,0,0,0.65096,0,0,
+Forex Balances,Data,Forex,EUR,CHF,0,0,0,1.08120,0,0,
+Forex Balances,Data,Forex,EUR,USD,0,0,0,0.93502,0,0,
+Trades,Header,DataDiscriminator,Asset Category,Currency,Symbol,Date/Time,Quantity,T. Price,C. Price,Proceeds,Comm/Fee,Basis,Realized P/L,MTM P/L,Code
+Trades,Data,Order,Stocks,CAD,KBM,"2026-09-17, 10:55:40",-3000,7.9,7.9,23700,-28.44,-16820.16,6851.4,0,C
+Trades,SubTotal,,Stocks,CAD,KBM,,-3000,,,23700,-28.44,-16820.16,6851.4,0,
+Trades,Data,Order,Stocks,CHF,ALP,"2026-07-15, 09:48:16",-120,81,81,9720,-11.66,-12555.05,-2846.71,0,C
+Trades,SubTotal,,Stocks,CHF,ALP,,-120,,,9720,-11.66,-12555.05,-2846.71,0,
+Trades,Data,Order,Stocks,EUR,DLT,"2026-02-17, 09:36:44",2000,21.4,21.4,-42800,-51.36,42851.36,0,0,O
+Trades,SubTotal,,Stocks,EUR,DLT,,2000,,,-42800,-51.36,42851.36,0,0,
+Trades,Data,Order,Stocks,EUR,NZE,"2026-06-11, 14:22:51",-400,52.8,52.8,21120,-25.34,-9651.57,11443.09,0,C
+Trades,SubTotal,,Stocks,EUR,NZE,,-400,,,21120,-25.34,-9651.57,11443.09,0,
+Trades,Data,Order,Stocks,EUR,WRE,"2026-11-05, 09:19:22",-40,121.4,121.4,4856,-5.83,-4056.862222,793.307778,0,C
+Trades,SubTotal,,Stocks,EUR,WRE,,-40,,,4856,-5.83,-4056.862222,793.307778,0,
+Trades,Data,Order,Stocks,USD,ZST,"2026-02-10, 10:12:09",1000,12.4,12.4,-12400,-14.88,12414.88,0,0,O
+Trades,Data,Order,Stocks,USD,ZST,"2026-04-21, 11:43:27",500,15.1,15.1,-7550,-9.06,7559.06,0,0,O
+Trades,Data,Order,Stocks,USD,ZST,"2026-10-06, 15:07:33",-1200,21.75,21.75,26100,-31.32,-15438.504,10630.176,0,C
+Trades,SubTotal,,Stocks,USD,ZST,,300,,,6150,-55.26,4535.436,10630.176,0,
+Trades,Data,Order,Equity and Index Options,USD,ZST 18SEP26 25 C,"2026-06-02, 10:30:00",2,1.1,1.1,-220,-3,223,0,0,O
+Trades,Data,Order,Equity and Index Options,USD,ZST 18SEP26 25 C,"2026-09-18, 16:20:00",-2,0,0,0,0,-223,-223,0,C;Ep
+Trades,SubTotal,,Equity and Index Options,USD,ZST 18SEP26 25 C,,0,,,-220,-3,0,-223,0,
+Corporate Actions,Header,Asset Category,Currency,Report Date,Date/Time,Description,Quantity,Proceeds,Value,Realized P/L,Code
+Corporate Actions,Data,Stocks,EUR,2026-05-18,"2026-05-15, 20:25:00","HVB(XX0000000004) Split 2 for 1 (HVB, HAVENBEDRIJF NV, XX0000000004)",600,0,0,0,
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Security ID,Underlying,Listing Exch,Multiplier,Type,Code
+Financial Instrument Information,Data,Stocks,NZE,NOORDZEE ENERGIE NV,0,XX0000000001,NZE,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,KBM,KOPERBERG MINING CORP,0,XX0000000002,KBM,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,ALP,ALPENRIJN PHARMA AG,0,XX0000000003,ALP,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,HVB,HAVENBEDRIJF NV,0,XX0000000004,HVB,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,ZST,ZILVERSTROOM INC,0,XX0000000005,ZST,XVB,1,COMMON,
+Financial Instrument Information,Data,Stocks,WRE,WERELD AANDELEN UCITS ETF,0,XX0000000006,WRE,XVB,1,ETF,
+Financial Instrument Information,Data,Stocks,DLT,DELTAHAVEN SOLAR NV,0,XX0000000007,DLT,XVB,1,COMMON,
+Financial Instrument Information,Header,Asset Category,Symbol,Description,Conid,Underlying,Listing Exch,Multiplier,Expiry,Delivery Month,Type,Strike,Code
+Financial Instrument Information,Data,Equity and Index Options,ZST 18SEP26 25 C,ZST 18SEP26 25 C,0,ZST,XVB,100,2026-09-18,2026-09,C,25,
