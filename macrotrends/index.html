@@ -203,7 +203,7 @@ a { color: inherit; }
       <h1>Macrotrends</h1>
     </div>
     <p class="nw-note" data-koers="bewaard">Koersen van <span data-draw="pricesAt">—</span> · elke ochtend automatisch bijgewerkt, van dinsdag tot zaterdag</p>
-    <p class="nw-note" data-koers="nu" hidden>Goud, zilver en platina van <span data-koers-metaal></span> · aandelen aan de slotkoers van <span data-koers-slot></span></p>
+    <p class="nw-note" data-koers="nu" hidden>Goud en zilver van <span data-koers-metaal></span> · aandelen aan de slotkoers van <span data-koers-slot></span></p>
   </header>
 
   <section class="nw-card" id="overview">
@@ -344,7 +344,7 @@ a { color: inherit; }
       <li>S&amp;P 500 in euro = wat hetzelfde startkapitaal waard zou zijn in de S&amp;P 500, gekocht op dezelfde slotkoersen en omgerekend aan dezelfde wisselkoers als de portefeuille. Het is de koersindex: dividenden tellen aan beide kanten niet mee.</li>
       <li>Tegenover de S&amp;P 500 = waarde portefeuille − dat bedrag, beide op hetzelfde slot. De slotstand komt elke ochtend van FRED (Federal Reserve Bank of St. Louis).</li>
       <li>Edelmetalen zijn genoteerd per troy ounce (oz) in dollar. C$ is de Canadese dollar. Londense aandelen noteren in pence (p).</li>
-      <li>Zolang deze pagina openstaat, worden goud, zilver, platina en de dollarkoers om de 5 minuten opgehaald bij gold-api.com. Lukt dat niet, dan zie je de laatst bewaarde koersen.</li>
+      <li>Zolang deze pagina openstaat, worden goud, zilver en de dollarkoers om de 5 minuten opgehaald bij gold-api.com. Lukt dat niet, dan zie je de laatst bewaarde koersen. Platina en de aandelen staan altijd aan de laatst bewaarde koers.</li>
       <li>Van dinsdag tot zaterdag om 07:01 worden de koersen bijgewerkt. Aandelen en wisselkoersen komen van Google Finance, goud en zilver van Alpha Vantage, platina van een koerspagina voor edelmetaal. Daarna wordt de waarde van de vorige beursdag bewaard.</li>
     </ul>
   </details>
@@ -764,7 +764,7 @@ dash.calc('summary', {
 };
 
 (() => {
-  const VERSIE = 'f8dd87451727';
+  const VERSIE = 'e3bc5eda2ee3';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
@@ -803,8 +803,8 @@ dash.calc('summary', {
     seen = text; nu = null; merge(); return true;
   };
 
-  // goud, zilver, platina en de dollar van nu, rechtstreeks in de browser van de lezer (gold-api.com); aandelen blijven op de bewaarde slotkoers
-  const METAL = { XAU: 'XAU', XAG: 'XAG', PT: 'XPT' };
+  // goud, zilver en de dollar van nu, rechtstreeks in de browser van de lezer (gold-api.com); platina en aandelen blijven op de bewaarde koers
+  const METAL = { XAU: 'XAU', XAG: 'XAG' };
   const merge = () => {
     const over = (rows, live) => (rows || []).map((r) => ({ ...r, ...(live[r.id] || {}) }));
     docs = nu ? { ...saved, prices: over(saved.prices, nu.prices), fx: over(saved.fx, nu.fx) } : saved; made = {};
@@ -847,7 +847,7 @@ dash.calc('summary', {
     const set = (name, text) => document.querySelectorAll('[data-koers-' + name + ']').forEach((e) => { e.textContent = text; });
     document.querySelectorAll('[data-koers]').forEach((e) => { e.hidden = (e.dataset.koers === 'nu') !== !!nu; });
     if (!nu) return;
-    const shares = (saved.prices || []).filter((p) => !nu.prices[p.id]).map((p) => p.at).filter(Boolean).sort();
+    const shares = (saved.prices || []).filter((p) => !p.per).map((p) => p.at).filter(Boolean).sort();
     set('metaal', window.NW.day(ymd(nu.at)) + ', ' + nu.at.toLocaleTimeString('nl-BE', { hour: '2-digit', minute: '2-digit' })); set('slot', window.NW.day(shares[shares.length - 1]));
   };
   const load = async () => {
