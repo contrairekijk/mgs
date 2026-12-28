@@ -136,6 +136,15 @@ a { color: inherit; }
 .nw a.nw-prof { flex: none; display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius, 8px); background: var(--color-panel); color: var(--color-fg); font-size: var(--cds-font-size-caption); font-weight: 400; line-height: 1; text-decoration: none; white-space: nowrap; }
 .nw a.nw-prof:hover { border-color: var(--color-fg-muted); }
 .nw a.nw-prof:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.nw-own { display: flex; align-items: center; gap: 10px var(--cds-gap-md); flex-wrap: wrap; margin-bottom: var(--cds-gap-md); }
+.nw-own-field { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; border: 1px solid var(--color-fg-muted); border-radius: var(--cds-radius, 8px); background: var(--color-bg); font-size: 16px; cursor: text; }
+.nw-own-field:focus-within { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.nw-own input { width: 8em; min-width: 0; padding: 9px 0; border: 0; outline: 0; background: none; color: var(--color-fg); font: inherit; font-variant-numeric: tabular-nums; }
+.nw-private .nw-own input { filter: blur(7px); }
+.nw-table.nw-buys td.nw-count { font-weight: var(--cds-font-weight-medium); }
+.nw-table.nw-buys td.nw-count .nw-tick { font-weight: 400; }
+.nw-table.nw-buys tr.nw-sum td { padding-top: var(--cds-pad-md); font-weight: var(--cds-font-weight-medium); }
+.nw-table.nw-buys tr.nw-total td { border-bottom: 0; }
 .nw-logo { width: 44px; height: 44px; border-radius: 10px; display: block; }
 @media (min-width: 621px) and (max-width: 760px) {
   .nw-table th, .nw-table td { padding-left: 5px; padding-right: 5px; }
@@ -152,6 +161,8 @@ a { color: inherit; }
   .nw .nw-trend, .nw .nw-wide { display: none; }
   .nw-table tr[data-key] { cursor: pointer; }
   .nw-table tr[data-key] td.nw-name { padding-left: calc(8px + 1em); }
+  .nw-table.nw-buys tr[data-key] { cursor: default; }
+  .nw-table.nw-buys tr[data-key] td.nw-name { padding-left: 8px; }
   .nw-open { display: inline-block; width: 1em; margin: 0 0 0 -1em; padding: 0; appearance: none; border: 0; background: none; cursor: pointer; font: inherit; text-align: left; color: var(--color-fg-muted); }
   .nw-open::before { content: '▸'; display: inline-block; transition: transform .15s; }
   .nw-open[aria-expanded="true"]::before { transform: rotate(90deg); }
@@ -263,8 +274,12 @@ a { color: inherit; }
   <section class="nw-card" id="holdings">
     <div class="nw-sec-head">
       <h2 class="nw-h2">Posities</h2>
+      <div class="nw-seg nw-view" role="group" aria-label="Weergave van de posities">
+        <button type="button" data-view="all" aria-pressed="true">Portefeuille</button>
+        <button type="button" data-view="own" aria-pressed="false">Jouw bedrag</button>
+      </div>
     </div>
-    <div class="nw-tablewrap">
+    <div class="nw-tablewrap" data-view-panel="all">
       <table class="nw-table" data-source="holdings" data-row-key="id">
         <thead><tr>
           <th data-field="name">Positie</th>
@@ -276,6 +291,29 @@ a { color: inherit; }
         </tr></thead>
         <tbody data-draw="holdingsRows"></tbody>
       </table>
+    </div>
+    <div id="own" data-view-panel="own" hidden>
+      <div class="nw-own">
+        <label for="own-amount">Met welk bedrag wil je volgen?</label>
+        <label class="nw-own-field"><span aria-hidden="true">€</span><input id="own-amount" type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" maxlength="14" placeholder="bv. 25.000"></label>
+      </div>
+      <p class="nw-note" data-own="empty">Vul een bedrag in. Je ziet dan hoeveel je van elke positie koopt.</p>
+      <div data-own="filled" hidden>
+        <div class="nw-tablewrap">
+          <table class="nw-table nw-buys" data-source="holdings" data-row-key="id">
+            <thead><tr>
+              <th data-field="name">Positie</th>
+              <th data-field="weight" class="nw-wide">Gewicht</th>
+              <th data-field="piece" class="nw-wide">Koers in euro</th>
+              <th>Aantal</th>
+              <th>Bedrag</th>
+            </tr></thead>
+            <tbody data-draw="ownRows"></tbody>
+          </table>
+        </div>
+        <p class="nw-note nw-foot">Berekend met het gewicht van nu en de koersen van <span data-draw="pricesAt">—</span>, zonder kosten of meerprijs op edelmetaal. Afgerond op hele aandelen en hele grammen. Volg je al? Vul dan in wat je portefeuille vandaag waard is, cash inbegrepen.</p>
+        <p class="nw-note">Dit is een rekenhulp, geen persoonlijk advies. Je bedrag blijft op dit toestel.</p>
+      </div>
     </div>
   </section>
 
@@ -298,6 +336,7 @@ a { color: inherit; }
       <li>Gewicht = wat een positie nu telt: gewicht bij aankoop × (laatste koers ÷ instapkoers), gedeeld door dezelfde som voor de hele portefeuille, cash inbegrepen. Een positie die aan 3% gekocht is en verdubbelde, telt voor 6 delen, en het totaal groeit mee.</li>
       <li>Waarde portefeuille: op de startdatum wordt het startkapitaal aan die gewichten verdeeld over alle posities en cash, op de laatste slotkoersen ervoor. Vanaf dan heeft elke positie een vast aantal stukken, zodat waarde en gewicht de koers en de wisselkoers volgen. Tot de startdatum toont deze pagina hoe het kapitaal vandaag verdeeld zou worden.</li>
       <li>Een verkochte positie wordt cash aan de koers van de verkoop. Een nieuwe positie wordt gekocht voor een percentage van de waarde van de portefeuille op dat moment. Wordt er bijgekocht, dan is de instapkoers het gemiddelde van de aankopen. Kosten, rente op cash en dividenden na de start tellen niet mee.</li>
+      <li>Jouw bedrag: aantal = je bedrag × het gewicht nu ÷ de koers in euro, afgerond naar het dichtstbijzijnde hele aandeel of de dichtstbijzijnde hele gram (een troy ounce is 31,1 gram). Wat overblijft, is cash. Samen is het nooit meer dan je bedrag.</li>
       <li>1D = de verandering in euro van alle posities op hun laatste beursdag, opgeteld. Dat blijft leeg tot minstens 90% van de belegde waarde een dagverandering heeft. "Vandaag" bij Allocatie per activa werkt op dezelfde manier.</li>
       <li>1W en 1M vergelijken met de laatste waarde die 7 of 30 dagen geleden bewaard is, Dit jaar met de laatste waarde van het vorige jaar.</li>
       <li>Resultaat = laatste koers ÷ instapkoers − 1, in de munt van de positie. Ontvangen dividenden zijn van de instapkoers afgetrokken.</li>
@@ -339,13 +378,25 @@ window.NW = (() => {
     today: () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); },
     day: (s) => { const [y, m, d] = String(s || '').slice(0, 10).split('-').map(Number); return d ? `${d} ${['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'][m - 1]} ${y}` : '—'; },
     show: (key, on) => document.querySelectorAll(`[data-msg="${key}"]`).forEach((p) => { p.hidden = !on; }),
+    // what a reader's own amount buys: whole shares or grams, to the nearest one, together never more than the amount
+    own: (holdings, amount) => {
+      const rows = holdings.map((h) => {
+        const aim = ok(h.weight) && h.piece > 0 ? amount * h.weight : null, count = aim == null ? null : Math.round(aim / h.piece);
+        return { ...h, aim, count, cost: aim == null ? null : count * h.piece };
+      });
+      let left = amount - rows.reduce((s, r) => s + (r.cost || 0), 0);
+      [...rows].sort((a, b) => (b.cost - b.aim) - (a.cost - a.aim)).forEach((r) => { if (left < 0 && r.cost > r.aim) { r.count -= 1; r.cost = r.count * r.piece; left += r.piece; } });
+      return { rows, cash: Math.max(0, left) };
+    },
+    // a typed amount in whole euros: 25000, 25.000, 25 000 and € 25.000,00 are the same
+    amount: (s) => Math.min(999999999, Number(String(s).replace(/[.,]\d{1,2}\s*$/, '').replace(/\D/g, '')) || 0),
     hideAll: (prefix) => document.querySelectorAll(`[data-msg^="${prefix}"]`).forEach((p) => { p.hidden = true; }),
   };
 })();
 
 dash.calc('holdings', {
   title: 'Posities',
-  description: 'Per positie: gewicht bij aankoop, resultaat tegenover de instapkoers, en de waarde in euro en het gewicht in de portefeuille nu.',
+  description: 'Per positie: gewicht bij aankoop, resultaat tegenover de instapkoers, de waarde in euro en het gewicht in de portefeuille nu, en de koers in euro van één aandeel of één gram.',
   inputs: ['assets', 'prices', 'accounts', 'fx', 'settings', 'ledger'],
   fn: (assets, prices, accounts, fx, settings, ledger) => {
     const num = (v) => (v == null || v === '' || !isFinite(Number(v)) ? null : Number(v));
@@ -361,12 +412,14 @@ dash.calc('holdings', {
       const stake = num(a.stake) ?? bought; // deel van het oorspronkelijke kapitaal: wijkt enkel af van het aankoopgewicht na een aan- of verkoop
       const result = price != null && entry > 0 ? price / entry - 1 : null;
       const units = held && held[a.id] ? num(held[a.id].units) : null;
+      const unit = price != null && eur > 0 ? price * eur * (cents[a.currency] ? 0.01 : 1) : null; // één aandeel of één troy ounce in euro
       return {
         id: a.id, name: a.name, ticker: a.ticker || '', account: a.account, accountName: (acc[a.account] || {}).name || a.account,
         category: a.category || 'Overige', advice: a.advice || '', profile: a.profile || '', currency: a.currency || '', per: pr.per || '',
         entry, price, bought, result, stake, contribution: result == null ? null : stake * result,
         part: stake * (1 + (result || 0)), units,
-        value: units != null && price != null && eur > 0 ? units * price * eur * (cents[a.currency] ? 0.01 : 1) : null,
+        value: units != null && unit != null ? units * unit : null,
+        gram: pr.per === 'troy ounce', piece: unit != null && pr.per === 'troy ounce' ? unit / 31.1034768 : unit, // wat je koopt: één aandeel of één gram
         change1d: day, // in euro enkel voor beursdagen na de start
         dayEur: day == null || (held && pr.at && pr.at < (settings[0] || {}).startDate) ? null : (1 + day) * (1 + (num(fr.change1d) || 0)) - 1,
         priceAt: pr.at || null, order: a.order ?? 999,
@@ -660,12 +713,56 @@ dash.calc('summary', {
       });
     });
   });
+
+  // the same positions for the reader's own amount, which never leaves this browser
+  let own = 0;
+  dash.draw('ownRows', (tb) => {
+    const h = dash.data('holdings'), at = dash.data('accountTotals');
+    tb.replaceChildren();
+    if (!own) return;
+    if (h.status !== 'ok' || !h.data) { if (h.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 5; td.className = 'nw-empty'; td.textContent = 'Laden mislukt'; } return; }
+    const { rows, cash } = N.own(h.data, own), order = (at.status === 'ok' && at.data ? at.data : []).map((a) => a.id);
+    const sum = (rs, f) => rs.reduce((s, r) => s + (r[f] || 0), 0);
+    const line = (cls, name, weight, piece, count, cost) => {
+      const tr = tb.insertRow(), cell = (c, v) => { const td = tr.insertCell(); if (c) td.className = c; td.append(v); return td; };
+      tr.className = cls;
+      cell('nw-name', name); cell('nw-wide', weight); cell('nw-wide', piece); cell('nw-count nw-amt', count); cell('nw-amt', cost);
+      return tr;
+    };
+    d3.groups(rows, (r) => r.account).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).forEach(([, rs]) => {
+      line('nw-group', rs[0].accountName, N.pct(sum(rs, 'weight')), '', '', N.eur(sum(rs, 'cost')));
+      [...rs].sort((a, b) => b.value - a.value || a.order - b.order).forEach((r) => {
+        const name = named(mk('div'), r.name), piece = mk('span', null, N.quote(r.piece, 'EUR')), count = mk('span', null, N.ok(r.count) ? r.count.toLocaleString('nl-BE') : '—');
+        name.append(mk('span', 'nw-tick', [r.ticker, r.advice].filter(Boolean).join(' · ')));
+        if (r.gram) { piece.append(mk('span', 'nw-unit', '/gram')); count.append('\u00a0gram'); }
+        if (r.count === 0) count.append(mk('span', 'nw-tick', 'te klein'));
+        line(/^kopen/i.test(r.advice) ? 'nw-buy' : '', name, N.pct(r.weight), piece, count, N.eur(r.cost)).dataset.key = encodeURIComponent(r.id);
+      });
+    });
+    line('nw-sum', 'Cash', N.pct(1 - sum(rows, 'weight')), '', '', N.eur(cash));
+    line('nw-sum nw-total', 'Samen', '', '', '', N.eur(own));
+  });
+  const fields = document.querySelectorAll('#own-amount');
+  const show = () => { document.querySelectorAll('[data-own]').forEach((e) => { e.hidden = (e.dataset.own === 'filled') !== (own > 0); }); dash.draw('ownRows'); };
+  const tidy = () => fields.forEach((f) => { f.value = own ? own.toLocaleString('nl-BE') : ''; });
+  try { own = N.amount(localStorage.getItem('nw-own') || ''); } catch {}
+  tidy(); show();
+  fields.forEach((f) => {
+    f.addEventListener('input', () => { own = N.amount(f.value); show(); try { localStorage.setItem('nw-own', String(own || '')); } catch {} });
+    f.addEventListener('change', tidy);
+    f.addEventListener('keydown', (e) => { if (e.key === 'Enter') f.blur(); });
+  });
+  document.querySelectorAll('.nw-view button').forEach((b) => b.addEventListener('click', () => {
+    document.querySelectorAll('.nw-view button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.querySelectorAll('[data-view-panel]').forEach((p) => { p.hidden = p.dataset.viewPanel !== b.dataset.view; });
+    if (b.dataset.view === 'own' && !own) fields.forEach((f) => f.focus());
+  }));
 })();
 
 };
 
 (() => {
-  const VERSIE = 'a3292b108e82';
+  const VERSIE = 'deb29cae3f69';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
