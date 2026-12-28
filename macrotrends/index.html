@@ -341,9 +341,9 @@ a { color: inherit; }
       <li>1W en 1M vergelijken met de laatste waarde die 7 of 30 dagen geleden bewaard is, Dit jaar met de laatste waarde van het vorige jaar.</li>
       <li>Resultaat = laatste koers ÷ instapkoers − 1, in de munt van de positie. Ontvangen dividenden zijn van de instapkoers afgetrokken.</li>
       <li>S&amp;P 500 in euro = wat hetzelfde startkapitaal waard zou zijn in de S&amp;P 500, gekocht op dezelfde slotkoersen en omgerekend aan dezelfde wisselkoers als de portefeuille. Het is de koersindex: dividenden tellen aan beide kanten niet mee.</li>
-      <li>Tegenover de S&amp;P 500 = waarde portefeuille − dat bedrag, beide op hetzelfde slot. De slotstand komt elke ochtend van FRED (Federal Reserve Bank of St. Louis).</li>
+      <li>Tegenover de S&amp;P 500 = waarde portefeuille − dat bedrag, beide op hetzelfde slot. De slotstand komt van FRED (Federal Reserve Bank of St. Louis).</li>
       <li>Edelmetalen zijn genoteerd per troy ounce (oz) in dollar. C$ is de Canadese dollar. Londense aandelen noteren in pence (p).</li>
-      <li>De koersen worden één keer per dag bijgewerkt: de ochtend na elke beursdag, om 07:01, met de slotkoersen van die dag. Aandelen en wisselkoersen komen van Google Finance, goud en zilver van Alpha Vantage, platina van een koerspagina voor edelmetaal. Daarna wordt de waarde van die beursdag bewaard.</li>
+      <li>De koersen worden één keer per dag bijgewerkt: de ochtend na elke beursdag, om 07:01, met de slotkoersen van die dag. De slotkoersen van de aandelen geven we zelf in. Goud en zilver komen van gold-api.com, platina van <a href="https://bulliontradingllc.com/charts/platinum-price/" target="_blank" rel="noopener">Bullion Trading LLC</a>, de wisselkoersen van de Europese Centrale Bank. Edelmetaal heeft geen slotkoers: daar telt de koers van die ochtend. Daarna wordt de waarde van die beursdag bewaard.</li>
     </ul>
   </details>
 </div>
@@ -511,14 +511,14 @@ dash.calc('summary', {
     const both = started ? historyDays.filter((h) => h.spx > 0) : [], bm = both[both.length - 1] || null, prev = both[both.length - 2] || null;
     const spxFrom = (from) => { const r = from && [...both].reverse().find((h) => h.date <= from); return r && r !== bm ? bm.spx / r.spx - 1 : null; };
     const lastDay = historyDays.length ? historyDays[historyDays.length - 1].date : null;
-    const live = holdings.some((h) => !h.per && h.priceAt > lastDay); // de pijl is gebruikt na het laatste slot
+    const live = holdings.some((h) => !h.per && h.priceAt > lastDay); // koersen van na de laatste bewaarde dag
     return [{
       started, value, start, startDate,
       day1: full ? day / (value - day) : null, day1Eur: full && started ? day : null,
       week: wk.pct, weekEur: wk.eur, weekFrom: wk.from, month: mo.pct, monthEur: mo.eur, monthFrom: mo.from,
       year: yr.pct, yearEur: yr.eur, yearFrom: yr.from,
       sinceStart: started && start ? value / start - 1 : null, sinceStartEur: started && start ? value - start : null,
-      day1Spx: bm && prev && bm.date === lastDay && !live ? bm.spx / prev.spx - 1 : null,
+      day1Spx: full && bm && prev && bm.date === lastDay && !live ? bm.spx / prev.spx - 1 : null,
       weekSpx: spxFrom(wk.from), monthSpx: spxFrom(mo.from), yearSpx: spxFrom(yr.from),
       spx: bm && start ? bm.spx / start - 1 : null, spxVal: bm ? bm.spx : null, spxDiff: bm ? bm.value - bm.spx : null,
       spxAt: bm ? bm.date : null, spxClose: (benchmark[0] || {}).at || null,
@@ -762,7 +762,7 @@ dash.calc('summary', {
 };
 
 (() => {
-  const VERSIE = '43a1e48b718f';
+  const VERSIE = '1cbe4dc659c4';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
