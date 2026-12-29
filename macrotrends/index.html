@@ -343,7 +343,7 @@ a { color: inherit; }
       <li>S&amp;P 500 in euro = wat hetzelfde startkapitaal waard zou zijn in de S&amp;P 500, gekocht op dezelfde slotkoersen en omgerekend aan dezelfde wisselkoers als de portefeuille. Het is de koersindex: dividenden tellen aan beide kanten niet mee.</li>
       <li>Tegenover de S&amp;P 500 = waarde portefeuille − dat bedrag, beide op hetzelfde slot. De slotstand komt van FRED (Federal Reserve Bank of St. Louis).</li>
       <li>Edelmetalen zijn genoteerd per troy ounce (oz) in dollar. C$ is de Canadese dollar. Londense aandelen noteren in pence (p).</li>
-      <li>De koersen worden één keer per dag bijgewerkt: de ochtend na elke beursdag, om 07:01, met de slotkoersen van die dag. De slotkoersen van de aandelen geven we zelf in. Goud en zilver komen van gold-api.com, platina van <a href="https://bulliontradingllc.com/charts/platinum-price/" target="_blank" rel="noopener">Bullion Trading LLC</a>, de wisselkoersen van de Europese Centrale Bank. Edelmetaal heeft geen slotkoers: daar telt de koers van die ochtend. Daarna wordt de waarde van die beursdag bewaard.</li>
+      <li>De koersen worden één keer per dag bijgewerkt: de ochtend na elke beursdag, om 08:30, met de slotkoersen van die dag. De slotkoersen van de aandelen geven we zelf in. Goud en zilver komen van gold-api.com, platina van <a href="https://bulliontradingllc.com/charts/platinum-price/" target="_blank" rel="noopener">Bullion Trading LLC</a>, de wisselkoersen van de Europese Centrale Bank. Edelmetaal heeft geen slotkoers: daar telt de koers van die ochtend. Daarna wordt de waarde van die beursdag bewaard.</li>
     </ul>
   </details>
 </div>
@@ -762,7 +762,7 @@ dash.calc('summary', {
 };
 
 (() => {
-  const VERSIE = '1cbe4dc659c4';
+  const VERSIE = '2f05eddb404b';
   const SITE = ['https://www.macrotrends.be', 'https://macrotrends.be'];
   const say = (text) => { const p = document.getElementById('melding'); p.textContent = text; p.hidden = false; };
   const tell = () => parent.postMessage({ macrotrends: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
