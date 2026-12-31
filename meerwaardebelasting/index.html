@@ -169,7 +169,7 @@ section h2+p{margin-top:8px}section h2+p+*{margin-top:16px}.punten{list-style:no
     <li>Echtgenoten met een gemeenschappelijk vermogen geven elk de helft aan, elk met een eigen vrijstelling. <span>rn. 15, 92</span></li>
     <li>Bij een splitsing of een omruiling door een fusie betaal je nog niets: de oorspronkelijke waarde loopt door tot je verkoopt. <span>reparatiewet</span></li>
     <li>Wisselresultaat op cash telt niet mee als die geldrekening hoofdzakelijk voor je effecten dient. <span>rn. 82, reparatiewet</span></li>
-    <li>Een optie die waardeloos vervalt of een geschrapt effect telt niet als minderwaarde. Dat is de gangbare lezing, de circulaire regelt het niet uitdrukkelijk.</li>
+    <li>Een gekochte optie die waardeloos vervalt of een geschrapt effect telt niet als minderwaarde. De premie van een geschreven optie die waardeloos vervalt, telt niet als meerwaarde. Dat is de gangbare lezing, de circulaire regelt het niet uitdrukkelijk.</li>
     <li>Niet voor vennootschappen, belangen van 20% of meer, interne meerwaarden en verzekeringen.</li>
   </ul>
   <p style="margin-top:22px">Dit is een berekening, geen fiscaal advies.</p>
@@ -231,7 +231,7 @@ function teken() {
   $('detail').innerHTML = R.rijen.map(r => `<tr><td class="name">${esc(r.sym)}</td><td>${dag(r.d)}</td><td class="r">${nl(r.q, 0, 4)}</td><td class="r">${nl(r.su, 2, 4)} ${esc(r.ccy)}</td><td class="r">${r.ccy === 'EUR' || !r.fxs ? '' : nl(1 / r.fxs, 4)}</td><td>${herkomst(r)}</td><td class="r">${r.soort === 'onbekend' ? (r.lotEUR == null ? '' : nl(r.lotEUR, 2, 4) + ' EUR') : nl(r.cu, 2, 4) + ' ' + esc(r.lccy)}</td><td class="r">${r.lccy === 'EUR' || !r.lfx ? '' : nl(1 / r.lfx, 4)}</td><td class="r${kleur(r.res)}">${r.res == null ? 'open' : nietMee(r) ? 'niet mee' : nl(r.res)}</td><td class="r${kleur(r.resH)}">${r.resH == null || nietMee(r) ? '' : nl(r.resH)}</td></tr>`).join('');
   $('koersstand').textContent = stand ? `ECB-koersen tot en met ${dag(stand.tot)}.` : '';
 }
-const nietMee = r => ['vervallen', 'geschrapt', 'uitoefening'].includes(r.vlag);
+const nietMee = r => ['vervallen', 'geschrapt', 'uitoefening', 'premie'].includes(r.vlag);
 const masker = r => esc(r.length > 5 && /\d{3}$/.test(r) ? 'eindigend op ' + r.slice(-3) : r);
 const herkomst = r => r.soort === 'foto' ? 'waarde 31/12/2025' : r.soort === 'onbekend' ? 'zelf ingevuld' : r.soort === 'short' ? 'geopend ' + dag(r.ld) : 'aankoop ' + dag(r.ld);
 

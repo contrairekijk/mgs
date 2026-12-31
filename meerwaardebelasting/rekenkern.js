@@ -240,7 +240,7 @@
         }
         const r = { rek, key: p.key, sym: p.sym, naam: p.naam, type: p.type, cat: p.cat, d: e.d, vid: e.vid, q: take, lang, ccy: e.ccy, su: e.cu, fxs, ld: lot.d, soort: lot.soort, cu: lot.cu, lccy: lot.ccy, lfx: lot.fx, lotEUR, H: lot.H || null, res, resH: res, niet: 0, vlag: e.vlag || '' };
         if (c.includes('Ep') && lang) { r.niet = res; r.res = r.resH = 0; r.vlag = 'vervallen'; }
-        else if (c.includes('Ep')) r.vlag = 'premie';
+        else if (c.includes('Ep')) { r.niet = res; r.res = r.resH = 0; r.vlag = 'premie'; }
         else if (optie && (c.includes('Ex') || c.includes('A'))) { r.niet = res; r.res = r.resH = 0; r.vlag = 'uitoefening'; }
         else if (e.waardeloos) { r.niet = res; r.res = r.resH = 0; r.vlag = 'geschrapt'; }
         // rn. 167-168: gemiddelde historische aankoopwaarde, enkel als ze hoger is, hoogstens tot nul.
@@ -505,9 +505,11 @@
     const uniek = l => [...new Set(l)], rs = uit.rijen, eur = n => new Intl.NumberFormat('nl-BE', { style: 'currency', currency: 'EUR' }).format(n);
     const vv = rs.filter(r => r.vlag === 'vervallen');
     if (vv.length) punt('vervallen', 'let', `Vervallen opties: ${eur(-vv.reduce((s, r) => s + (r.niet || 0), 0))} premie niet als minderwaarde meegerekend. De circulaire regelt dit niet uitdrukkelijk.`, uniek(vv.map(r => r.sym)));
+    const vp = rs.filter(r => r.vlag === 'premie');
+    if (vp.length) punt('premie', 'let', `Geschreven opties die waardeloos vervielen: ${eur(vp.reduce((s, r) => s + (r.niet || 0), 0))} premie niet als meerwaarde meegerekend, zoals ook Bolero en Saxo rekenen. De circulaire regelt dit niet uitdrukkelijk.`, uniek(vp.map(r => r.sym)));
     const uo = rs.filter(r => r.vlag === 'uitoefening');
     if (uo.length) punt('uitoef', 'let', `Uitgeoefende of toegewezen opties: ${eur(uo.reduce((s, r) => s + (r.niet || 0), 0))} aan premies niet verwerkt. De aandelen zelf tellen mee tegen de uitoefenprijs.`, uniek(uo.map(r => r.sym)));
-    const sh = rs.filter(r => !r.lang && r.vlag !== 'uitoefening' && !FUTURES.test(r.cat));
+    const sh = rs.filter(r => !r.lang && r.vlag !== 'uitoefening' && r.vlag !== 'premie' && !FUTURES.test(r.cat));
     if (sh.length) punt('short', 'let', `Geschreven opties en shortposities: ${eur(sh.reduce((s, r) => s + (r.res || 0), 0))} meegerekend als opbrengst bij openen min kost bij sluiten.`, uniek(sh.map(r => r.sym)));
     const et = rs.filter(r => (/ETF|FUND/i.test(r.type) || r.cat === 'Mutual Funds') && r.res > 0), etS = et.reduce((s, r) => s + r.res, 0);
     if (et.length) punt('reynders', 'let', `ETF's en fondsen: ${eur(etS)} winst. Belegt het fonds meer dan 10% in schuldvorderingen, dan valt dat deel onder de Reynderstaks aan 30% (hoogstens ${eur(etS * 0.3)}) en verdwijnt het uit deze berekening.`, uniek(et.map(r => r.sym)));
